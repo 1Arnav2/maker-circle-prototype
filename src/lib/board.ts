@@ -23,6 +23,11 @@ export function upsertPost(circle: CircleNight, post: Post): CircleNight {
   return { ...circle, posts: [post, ...circle.posts.filter((p) => p.id !== post.id)] };
 }
 
+/** Remove a post, e.g. Maya's old card after she switches to a different version. */
+export function removePost(circle: CircleNight, postId: string): CircleNight {
+  return { ...circle, posts: circle.posts.filter((p) => p.id !== postId) };
+}
+
 export function askHelper(circle: CircleNight, postId: string, helperId: string): CircleNight {
   const post = circle.posts.find((p) => p.id === postId);
   const helper = circle.helpers.find((h) => h.id === helperId);

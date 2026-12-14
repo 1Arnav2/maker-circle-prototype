@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { currentStep, ensureSteps, setStatus, stepsForOption } from "./steps";
+import { canMove, currentStep, ensureSteps, setStatus, stepsForOption, stepsReplaced } from "./steps";
 import { CACHED_SCOPE } from "@/data/seed";
 import { step } from "./fixtures.test-helpers";
 
@@ -47,5 +47,15 @@ describe("steps", () => {
     const s = [step({ id: "a", status: "done" }), step({ id: "b", status: "stuck" }), step({ id: "c" })];
     expect(currentStep(s)?.id).toBe("b");
     expect(currentStep([step({ status: "done" })])).toBeNull();
+  });
+  it("a stuck step can be resumed or finished", () => {
+    expect(canMove("stuck", "doing")).toBe(true);
+    expect(canMove("stuck", "done")).toBe(true);
+  });
+  it("knows when picking another version replaced the steps", () => {
+    const mini = stepsForOption(CACHED_SCOPE, "mini");
+    expect(stepsReplaced([], mini)).toBe(false);
+    expect(stepsReplaced(mini, ensureSteps(CACHED_SCOPE, "mini", mini))).toBe(false);
+    expect(stepsReplaced(mini, ensureSteps(CACHED_SCOPE, "full", mini))).toBe(true);
   });
 });

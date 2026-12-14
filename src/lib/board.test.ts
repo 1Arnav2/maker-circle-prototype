@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { askHelper, asksLabel, createPostFromProject, markUnblocked, postsByColumn, upsertPost } from "./board";
+import { askHelper, asksLabel, removePost, createPostFromProject, markUnblocked, postsByColumn, upsertPost } from "./board";
 import { cp, helper, post, step } from "./fixtures.test-helpers";
 import { initialCircle, initialProject } from "@/data/seed";
 import type { CircleNight } from "./types";
@@ -63,5 +63,8 @@ describe("board", () => {
     expect(asksLabel(1)).toBe("1 ask left tonight");
     expect(asksLabel(2)).toBe("2 asks left tonight");
     expect(asksLabel(0)).toBe("Full tonight");
+  });
+  it("removes a post by id", () => {
+    expect(removePost(circleWith(), "p").posts).toEqual([]);
   });
 });

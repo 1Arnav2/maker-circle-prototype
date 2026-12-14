@@ -12,10 +12,10 @@ import {
   initialCircle,
   initialProject,
 } from "@/data/seed";
-import { askHelper as askHelperRule, createPostFromProject, markUnblocked as markUnblockedRule, upsertPost } from "@/lib/board";
+import { askHelper as askHelperRule, createPostFromProject, MAYA_POST_ID, markUnblocked as markUnblockedRule, removePost, upsertPost } from "@/lib/board";
 import { onAskNudgy, onMarkStuck, onStartStep } from "@/lib/nudgy";
 import { advanceStage } from "@/lib/stage";
-import { ensureSteps, setStatus } from "@/lib/steps";
+import { ensureSteps, setStatus, stepsReplaced } from "@/lib/steps";
 import type { DemoState, HelpLevel, OptionId, ScopeResult, Skill } from "@/lib/types";
 
 export const STORAGE_KEY = "mc-demo-v1";
@@ -32,6 +32,7 @@ interface Actions {
   startStep: (stepId: string) => void;
   completeStep: (stepId: string) => void;
   markStuck: (stepId: string) => void;
+  resumeStep: (stepId: string) => void;
   saveCheckpoint: (stepId: string) => void;
   setHelpLevel: (level: HelpLevel) => void;
   askNudgy: (stepId: string) => void;
@@ -89,9 +90,18 @@ export const useDemoStore = create<Store>()(
         chooseOption: (optionId) => patchProject(() => ({ optionId })),
 
         startBuilding: () =>
-          patchProject((p) => {
+          set((s) => {
+            const p = s.project;
             if (!p.scope || !p.optionId) return {};
-            return { steps: ensureSteps(p.scope, p.optionId, p.steps), stage: advanceStage(p.stage, "build") };
+            const steps = ensureSteps(p.scope, p.optionId, p.steps);
+            const stage = advanceStage(p.stage, "build");
+            if (!stepsReplaced(p.steps, steps)) return { project: { ...p, steps, stage } };
+            // A different version: old checkpoints and Maya's old circle card belong to the old steps.
+            return {
+              project: { ...p, steps, stage, checkpoints: [], circlePostId: undefined, helpedBy: undefined, finishedAt: undefined },
+              circle: removePost(s.circle, MAYA_POST_ID),
+              ui: {},
+            };
           }),
 
         startStep: (stepId) => {
@@ -105,6 +115,11 @@ export const useDemoStore = create<Store>()(
         completeStep: (stepId) =>
           set((s) => ({
             project: { ...s.project, steps: setStatus(s.project.steps, stepId, "done", now()) },
+            ui: { ...s.ui, nudgy: undefined },
+          })),
+        resumeStep: (stepId) =>
+          set((s) => ({
+            project: { ...s.project, steps: setStatus(s.project.steps, stepId, "doing", now()) },
             ui: { ...s.ui, nudgy: undefined },
           })),
         markStuck: (stepId) => {

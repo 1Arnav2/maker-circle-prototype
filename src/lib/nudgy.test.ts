@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { helpText, lastWorking, onAskNudgy, onMarkStuck, onStartStep } from "./nudgy";
+import { helpText, LAST_WORKED_EMPTY, lastWorking, onAskNudgy, onMarkStuck, onStartStep } from "./nudgy";
 import { cp, step } from "./fixtures.test-helpers";
 
 describe("nudgy", () => {
@@ -34,5 +34,9 @@ describe("nudgy", () => {
   });
   it("lastWorking is null with no checkpoints", () => {
     expect(lastWorking([])).toBeNull();
+  });
+  it("has an empty state for the last-worked sheet before any checkpoint", () => {
+    expect(lastWorking([])).toBeNull();
+    expect(LAST_WORKED_EMPTY).toBe("Nothing saved yet. Finish a step, then tap Save checkpoint.");
   });
 });

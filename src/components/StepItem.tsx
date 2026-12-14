@@ -13,11 +13,12 @@ interface Props {
   onStuck: () => void;
   onSave: () => void;
   onBring: () => void;
+  onResume: () => void;
 }
 
 const STATUS_LABEL: Record<Step["status"], string> = { todo: "To do", doing: "Doing", done: "Done", stuck: "Stuck" };
 
-export function StepItem({ step, index, saved, onStart, onDone, onStuck, onSave, onBring }: Props) {
+export function StepItem({ step, index, saved, onStart, onDone, onStuck, onSave, onBring, onResume }: Props) {
   const doing = step.status === "doing";
   const done = step.status === "done";
   return (
@@ -56,6 +57,7 @@ export function StepItem({ step, index, saved, onStart, onDone, onStuck, onSave,
         {step.status === "stuck" && (
           <>
             <Button onClick={onDone}>Done</Button>
+            <Button variant="text" onClick={onResume}>Keep going</Button>
             <Button variant="text" onClick={onBring}>Bring to circle</Button>
           </>
         )}

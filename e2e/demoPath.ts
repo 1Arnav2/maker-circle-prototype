@@ -97,7 +97,7 @@ export async function runDemoPath(page: Page, info: TestInfo, o: PathOptions) {
   await shot("06-build-step1-done");
 
   // 7 · Step 2 Start: risky check
-  await expect(page.getByRole("button", { name: "Show me the last thing that worked" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Show me the last thing that worked" })).toBeVisible();
   await click(stepBtn("s2", "Start"));
   await expect(nudgy).toBeVisible();
   await expect(nudgy).toContainText("This one's hard to undo. Want a quick check first?");

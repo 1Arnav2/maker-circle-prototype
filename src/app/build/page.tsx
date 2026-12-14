@@ -61,12 +61,10 @@ export default function BuildPage() {
 
       <HelpLevelToggle value={project.helpLevel} onChange={a.setHelpLevel} />
 
-      {last && (
-        <Button className="w-full justify-start gap-2" onClick={a.openLastWorking}>
-          <History className="size-4" strokeWidth={1.75} aria-hidden />
-          Show me the last thing that worked
-        </Button>
-      )}
+      <Button className="w-full justify-start gap-2" onClick={a.openLastWorking}>
+        <History className="size-4" strokeWidth={1.75} aria-hidden />
+        Show me the last thing that worked
+      </Button>
 
       <ol className="flex flex-col gap-3" aria-label="Steps">
         {project.steps.map((step, i) => (
@@ -80,6 +78,7 @@ export default function BuildPage() {
             onStuck={() => a.markStuck(step.id)}
             onSave={() => a.saveCheckpoint(step.id)}
             onBring={() => a.offerHandoff(step.id)}
+            onResume={() => a.resumeStep(step.id)}
           />
         ))}
       </ol>

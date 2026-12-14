@@ -27,6 +27,9 @@ export function lastWorking(checkpoints: Checkpoint[]): Checkpoint | null {
   return best;
 }
 
+/** Shown in the last-worked sheet before any checkpoint is saved. */
+export const LAST_WORKED_EMPTY = "Nothing saved yet. Finish a step, then tap Save checkpoint.";
+
 export const NUDGY_COPY = {
   risky: "This one's hard to undo. Want a quick check first?",
   handoff: "This might need a second pair of eyes. Bring it to Thursday's circle?",

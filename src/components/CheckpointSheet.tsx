@@ -5,14 +5,22 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Photo } from "@/components/art/Photo";
 import { formatTime } from "@/lib/recap";
+import { LAST_WORKED_EMPTY } from "@/lib/nudgy";
 import type { Checkpoint, Step } from "@/lib/types";
 
 export function CheckpointSheet({ open, checkpoint, step, onClose }: {
   open: boolean; checkpoint: Checkpoint | null; step?: Step; onClose: () => void;
 }) {
   return (
-    <Sheet open={open && Boolean(checkpoint)} onOpenChange={(o) => !o && onClose()}>
+    <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
       <SheetContent data-testid="checkpoint-sheet">
+        {!checkpoint && (
+          <>
+            <SheetTitle className="pr-10">THE LAST THING THAT WORKED</SheetTitle>
+            <SheetDescription className="text-[15px]" data-testid="last-worked-empty">{LAST_WORKED_EMPTY}</SheetDescription>
+            <Button onClick={onClose}>Close</Button>
+          </>
+        )}
         {checkpoint && (
           <>
             <SheetTitle className="pr-10">THE LAST THING THAT WORKED</SheetTitle>

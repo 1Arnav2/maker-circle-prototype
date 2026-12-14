@@ -39,6 +39,11 @@ export function setStatus(steps: Step[], id: string, status: StepStatus, now: st
   });
 }
 
+/** True when starting to build replaced steps the maker already had (a different version was picked). */
+export function stepsReplaced(previous: Step[], next: Step[]): boolean {
+  return previous.length > 0 && previous !== next;
+}
+
 /** The first step that is not done, or null when all are done. */
 export function currentStep(steps: Step[]): Step | null {
   return steps.find((s) => s.status !== "done") ?? null;
