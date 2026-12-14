@@ -16,6 +16,11 @@ export async function runDemoPath(page: Page, info: TestInfo, o: PathOptions) {
   const screen = page.locator("#screen");
   const pause = () => (o.pace ? page.waitForTimeout(o.pace) : Promise.resolve());
   const shot = async (name: string) => {
+    // Checks on every screen we stop at: at most one solid red card, no em dash in visible text.
+    const highlights = await page.locator("[data-tone=highlight]:visible").count();
+    expect(highlights, `solid red cards on ${name}`).toBeLessThanOrEqual(1);
+    const text = await page.locator("body").innerText();
+    expect(text.includes(String.fromCharCode(0x2014)), `em dash on ${name}`).toBe(false);
     if (!o.shots) return;
     await page.waitForTimeout(400); // let slide and fade animations settle
     await page.screenshot({ path: `artifacts/screens/${name}-${info.project.name}${o.tag}.png` });

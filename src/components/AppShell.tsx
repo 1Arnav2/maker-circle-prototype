@@ -3,7 +3,7 @@
 import { useEffect, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { preload } from "react-dom";
-import { motion } from "motion/react";
+import { motion, preloadFeatures } from "motion/react";
 import { PhoneFrame } from "./PhoneFrame";
 import { Stepper } from "./Stepper";
 import { ResetButton } from "./ResetButton";
@@ -24,6 +24,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Prefetch every screen so client navigation keeps working offline.
     for (const r of ROUTES) router.prefetch(r);
+    // Motion lazy-loads its layout and drag features on first use; fetch them now.
+    void preloadFeatures();
   }, [router]);
 
   useEffect(() => {

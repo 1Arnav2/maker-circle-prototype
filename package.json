@@ -9,7 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "e2e": "playwright test e2e/demo.spec.ts",
+    "e2e": "playwright test e2e/demo.spec.ts e2e/globals.spec.ts",
     "record": "playwright test e2e/record.spec.ts"
   },
   "dependencies": {
