@@ -1,6 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
-const prod = process.env.E2E_PROD === "1";
+// Production build by default: offline only works there (dev compiles routes on demand).
+const prod = process.env.E2E_DEV !== "1";
 const port = 3000;
 
 export default defineConfig({

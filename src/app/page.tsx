@@ -100,7 +100,7 @@ export default function StartPage() {
         <span className="font-label text-[13px]">YOUR SKILL</span>
         <ToggleGroup
           aria-label="Your skill"
-          value={[project.skill]}
+          value={project.skill ? [project.skill] : []}
           onValueChange={(v) => v[0] && setSkill(v[0] as Skill)}
         >
           {SKILLS.map((s) => (

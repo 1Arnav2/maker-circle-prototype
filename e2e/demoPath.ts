@@ -17,7 +17,15 @@ export async function runDemoPath(page: Page, info: TestInfo, o: PathOptions) {
   const pause = () => (o.pace ? page.waitForTimeout(o.pace) : Promise.resolve());
   const shot = async (name: string) => {
     // Checks on every screen we stop at: at most one solid red card, no em dash in visible text.
-    const highlights = await page.locator("[data-tone=highlight]:visible").count();
+    const highlights = await page.evaluate(() => {
+      const reds = ["rgb(192, 80, 77)", "rgb(183, 66, 62)"];
+      return [...document.querySelectorAll("#screen *")].filter((el) => {
+        if (el.matches("[data-screen-bg]") || el.closest("button, a, nav")) return false;
+        const r = el.getBoundingClientRect();
+        if (r.width < 120 || r.height < 60 || r.bottom < 0 || r.top > innerHeight) return false;
+        return reds.includes(getComputedStyle(el).backgroundColor);
+      }).length;
+    });
     expect(highlights, `solid red cards on ${name}`).toBeLessThanOrEqual(1);
     const text = await page.locator("body").innerText();
     expect(text.includes(String.fromCharCode(0x2014)), `em dash on ${name}`).toBe(false);
@@ -35,6 +43,7 @@ export async function runDemoPath(page: Page, info: TestInfo, o: PathOptions) {
   await expect(page).toHaveURL(/\/$/);
   await page.waitForLoadState("networkidle");
   if (o.offline) await page.context().setOffline(true);
+  await expect(page.getByRole("button", { name: "Some experience" })).toHaveAttribute("aria-pressed", "false");
   await shot("00-start-empty");
 
   // 1 · Use demo project

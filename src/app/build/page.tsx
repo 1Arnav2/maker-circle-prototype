@@ -45,7 +45,7 @@ export default function BuildPage() {
       <HelpLevelToggle value={project.helpLevel} onChange={a.setHelpLevel} />
 
       {last && (
-        <Button className="w-full justify-start gap-2 normal-case" onClick={a.openLastWorking}>
+        <Button className="w-full justify-start gap-2" onClick={a.openLastWorking}>
           <History className="size-4" strokeWidth={1.75} aria-hidden />
           Show me the last thing that worked
         </Button>

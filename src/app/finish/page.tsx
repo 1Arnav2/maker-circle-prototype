@@ -60,7 +60,7 @@ export default function FinishPage() {
       </p>
       <div className="flex justify-center pt-1 pb-2">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/img/incraftibles-logo-cream.webp" alt="The Incraftibles" width={162} height={40} className="h-10 w-auto" />
+        <img src="/img/incraftibles-logo-cream.png" alt="The Incraftibles" width={162} height={40} className="h-10 w-auto" />
       </div>
     </Screen>
   );

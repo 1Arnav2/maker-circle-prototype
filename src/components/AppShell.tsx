@@ -19,7 +19,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const reset = useDemoStore((s) => s.reset);
 
   // Images used later in the demo are fetched now so they work offline (PRD G5).
-  preload("/img/incraftibles-logo-cream.webp", { as: "image" });
+  preload("/img/incraftibles-logo-cream.png", { as: "image" });
 
   useEffect(() => {
     // Prefetch every screen so client navigation keeps working offline.
@@ -41,8 +41,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       header={<Stepper pathname={pathname} furthest={hydrated ? stage : "start"} />}
       footer={
         <>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/img/incraftibles-logo-red.webp" alt="The Incraftibles" width={73} height={18} className="h-[18px] w-auto" />
+          {pathname === "/finish" ? (
+            <span />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src="/img/incraftibles-logo-red.png" alt="The Incraftibles" width={73} height={18} className="h-[18px] w-auto" />
+          )}
           <ResetButton />
         </>
       }

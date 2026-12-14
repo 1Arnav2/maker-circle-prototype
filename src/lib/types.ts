@@ -56,7 +56,8 @@ export interface Checkpoint {
 export interface Project {
   idea: string;
   partsPhoto?: string;
-  skill: Skill;
+  /** unset until the maker picks one */
+  skill?: Skill;
   /** the idea text the current scope was made for */
   scopedIdea?: string;
   scope?: ScopeResult;

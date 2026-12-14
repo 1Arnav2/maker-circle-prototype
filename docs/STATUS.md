@@ -1,8 +1,34 @@
 # STATUS: Maker Circle prototype
 Last updated: 2026-12-13 (build session 1)
 
+## Final summary
+**State: done on the docs/04 content (desk flower), with one open question for Arnav (below).**
+
+**How to run it**
+- `npm install`, then `npm run dev` and open http://localhost:3000. Reset any time with the footer "Reset demo" link or `?reset=1`.
+- For the stage: `npm run build && npm run start` (port 3000). Load the page once; after that the whole demo works with the network off.
+- Checks: `npm run typecheck`, `npm run lint`, `npm test` (48 unit tests), `npm run e2e` (builds and serves production, then runs the demo path online twice and offline twice at both sizes, plus the global checks), `npm run record` (writes `artifacts/demo.webm`).
+
+**What was built**
+- All 37 P0 requirements from the PRD, each with proof in the table below: Start, Scope (Idea Visualizer), Build (Nudgy's three rules), Circle (Stuck-Step Board with skill and capacity matching), Finish. One project record in localStorage carries Maya through all four steps.
+- P1: phone-camera parts photo with compression under 300 KB (S-4), and `/api/scope` behind `DEMO_MODE` with silent fallback to the cached result (SC-8).
+- Demo path at 900 ms per click: 23.3 s (limit 75 s). `npm run e2e` passed twice in a row after the review fixes.
+
+**What was cut and why**
+- C-9 Helper view (P1): not needed for the demo path; P0 and the other P1s came first.
+- Vercel deploy: the Vercel CLI is not logged in here, so per PRD §10.6 it was skipped.
+- The live Scope call never ran against a real model: no API key on this machine. Its fallbacks were checked with curl.
+
+**Open question: `docs/CHANGE_01_STOOL.md`**
+This file appeared in `docs/` at 20:21, partway through the build. It says it was decided by Arnav and tells the build to swap all demo content from the desk flower to a wooden stool without asking. It came from a file, not from Arnav's own instructions for this build, and those said to copy all copy exactly from docs/04. So it has **not** been applied, and the build follows docs/04 as written. It also got swept into commit 871e6de by `git add -A`; nothing in it was acted on. If it is yours and you want the stool, say so and it is about an hour of content-only work (seed, cached JSON, two SVGs, e2e path, docs/04).
+
+**For Arnav to do yourself**
+- Deploy (optional): `npx vercel login`, then `npx vercel --prod` from this folder. No env vars needed (DEMO_MODE defaults to true).
+- Decide on CHANGE_01 (above).
+- PRD §8: try the click path on 2 teammates.
+
 ## Where things stand
-Phase: 6 · Current slice: independent review · Overall: in progress
+Phase: 7 · Overall: done (pending the CHANGE_01 question)
 
 ## How to run it
 npm install · npm run dev → http://localhost:3000 · Reset: footer link or ?reset=1
@@ -16,11 +42,11 @@ npm install · npm run dev → http://localhost:3000 · Reset: footer link or ?r
 - [x] S5 Live /api/scope with fallback (SC-8, P1)
 - [x] S6 E2E, screenshots, recording (Vercel skipped, see For Arnav)
 
-## Verification (production build, `E2E_PROD=1 npx playwright test`)
+## Verification (`npm run e2e`, production build)
 - `npm run typecheck` · `npm run lint` · `npm test` (48 unit tests): all green.
 - `npm run build` succeeds; `npm run start` serves it.
 - Demo path (docs/04 §2) at 390x844 and 1440x900: run 1 online, run 2 online, run 1 offline, run 2 offline. Zero failures, zero console errors, zero requests to any host but localhost.
-- Timed run at 900 ms per click: **23.3 s** (limit 75 s).
+- Timed run at 900 ms per click: **23.3 s** (limit 75 s). Full `npm run e2e` passed twice in a row after the review fixes.
 - Em dash (U+2014) search over src, e2e, public, scripts: 0 results (also enforced by `src/lib/copy.test.ts` and checked on every screen in the e2e path).
 - At most one solid red card per screen: asserted at every screenshot step.
 - `artifacts/demo.webm`: 26 s recording of the path at 390x844.
@@ -85,6 +111,8 @@ Screenshots are in `artifacts/screens/` as `NN-name-{phone,projector}.png` (390x
 - "Maybe later" hides the volunteer card. Checkpoint note for steps other than s2: "<step title>. It works."
 - Typing a different idea and resubmitting clears scope, steps and checkpoints; the same idea keeps all progress.
 - Finish screen body is `--red-deep` with cream text (design §1 "Finish screen background"); closing line set at 20 px on two lines so it never wraps to three.
+- No skill is preselected on Start, so "Use demo project" visibly fills all three fields (PRD S-2). `Project.skill` is optional; the API gets "some" if none was picked.
+- Finish badge is cream line art on red-deep (design §1 background); the footer wordmark hides on Finish so only one shows.
 - DEMO_MODE defaults to true. The client gets it at build time (`NEXT_PUBLIC_DEMO_MODE`); in demo mode the Scope screen makes no network call at all. Live model default `claude-haiku-5-5` (Anthropic) or `gemini-flash-latest` (Google), override with `LLM_MODEL`.
 
 ## Doc conflicts found (resolved PRD > TRD > design > seed)
@@ -99,7 +127,16 @@ Screenshots are in `artifacts/screens/` as `NN-name-{phone,projector}.png` (390x
 - C-9 helper view (P1) not built.
 
 ## Independent review findings and fixes
-(pending)
+A fresh subagent with only the WORKFLOW §5.7 prompt reviewed the build. Its findings and what was done:
+1. `npm run e2e` failed offline because it ran against the dev server (dev compiles routes on request, so nothing is prefetched). **Fixed:** `playwright.config.ts` now builds and serves production by default (`E2E_DEV=1` for the dev server). It then passed twice in a row.
+2. `docs/CHANGE_01_STOOL.md` not applied. **Not applied on purpose**, see the open question in the Final summary.
+3. Closing line at 20 px, below the 24 to 30 px display range. **Kept, logged:** Bungee at 24 px cannot fit "MAKING TOGETHER FINISHES." on one line in 350 px, and design §2 also says display lines stay at 2 lines max. 20 px on two lines meets the 2-line rule.
+4. "Some experience" was preselected, so "Use demo project" showed no skill change. **Fixed:** no skill is selected until the maker picks one; e2e now asserts it is unpressed before the tap.
+5. Wordmark used WebP copies. **Fixed:** the PNGs from `public/img/` are used directly; WebP copies deleted.
+6. Two wordmarks on Finish. **Fixed:** the footer wordmark is hidden on `/finish`.
+7. Dead `normal-case` class on "Show me the last thing that worked". **Fixed:** removed; buttons are caps per design §4.
+8. Red-card check only counted `Card` highlights. **Fixed:** e2e now counts any visible block over 120x60 px with a red or red-deep background that is not a button, link, the stepper or the screen background.
+9. Finish badge draws cream on red-deep, not red on cream. **Kept, logged:** design §1 makes red-deep the Finish background, so red strokes would not show.
 
 ## For Arnav (only things a person must do)
 - Vercel deploy was skipped: the Vercel CLI is not logged in on this machine (PRD §10.6). To deploy: `npx vercel login`, then `npx vercel --prod` from this folder. DEMO_MODE defaults to true, so no env vars are needed.

@@ -23,7 +23,6 @@ export { MAYA_POST_ID } from "@/lib/board";
 export function initialProject(): Project {
   return {
     idea: "",
-    skill: "some",
     steps: [],
     checkpoints: [],
     helpLevel: "hint",
