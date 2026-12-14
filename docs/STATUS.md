@@ -18,6 +18,11 @@ Last updated: 2026-12-13 (build session 1)
 - Film clips at 390x844, app content only (no phone frame, no demo footer), 1200 ms between actions: `artifacts/film/film_scope.webm` (8.1 s), `film_last_worked.webm` (4.8 s), `film_circle.webm` (7.5 s). Also copied to `../Film/screen recordings/`.
 - Demo path at 900 ms per click: 23.4 s and 23.3 s (limit 75 s). `npm run e2e` passed twice in a row after the review fixes (18 passed, 10 skipped by design, 0 failed each run).
 
+**Dec 13, later: end to end without getting stuck, and phone layout**
+- Finishing every step on Build now shows "ALL STEPS DONE" and a FINISH MY BUILD button, which goes straight to Finish (recap says "Helped by · On my own"). The stepper then shows CIRCLE as not visited. The stuck path through the circle is unchanged.
+- Phone: safe-area padding for notch and home bar (`viewport-fit=cover`), 16 px idea box so iOS does not zoom on tap, hidden scrollbar, no page bounce, each screen opens at its top, closing line scales down on narrow phones. e2e checks no sideways scroll on every screen at 320x640, 360x740 and 430x932.
+- To open it on a phone on the same Wi-Fi: http://192.168.1.9:3000 (the address `npm run start` prints under Network).
+
 **What was cut and why**
 - C-9 Helper view (P1): not needed for the demo path.
 - Vercel deploy: the Vercel CLI is not logged in here, so per PRD §10.6 it was skipped.
@@ -98,6 +103,7 @@ Screenshots are in `artifacts/screens/` as `NN-name-{phone,projector}.png` (390x
 | P1 C-9 helper view | cut | not built (time; not needed for the demo path) |
 
 ## Decisions made during build
+- Finish is reachable from Build once every step is done (guard: `/finish` needs `finishedAt`; it sends back to Circle only when a post exists, else to Build). The stepper marks an unvisited circle as future, not done.
 - CHANGE 01 (Dec 13): Maya builds a wooden stool, not a desk flower. Applied on Arnav's instruction in chat. Content only; rules in `src/lib` unchanged.
 - Film clips: the demo footer (wordmark, Reset demo) is hidden in the clips because it is a demo control, not app content. Each clip is cut with ffmpeg from one paced recording.
 - `E2E_PORT` (default 3000) lets Playwright run beside another server; with it set, the build goes to `.next-e2e/` (`NEXT_DIST_DIR`).

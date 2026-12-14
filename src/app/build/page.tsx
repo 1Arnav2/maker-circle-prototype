@@ -12,6 +12,8 @@ import { NudgyCard } from "@/components/NudgyCard";
 import { CheckpointSheet } from "@/components/CheckpointSheet";
 import { lastWorking } from "@/lib/nudgy";
 import { currentStep } from "@/lib/steps";
+import { allStepsDone } from "@/lib/stage";
+import { Card, CardTitle } from "@/components/ui/card";
 import { useDemoStore } from "@/store/useDemoStore";
 
 export default function BuildPage() {
@@ -26,9 +28,24 @@ export default function BuildPage() {
   const last = lastWorking(project.checkpoints);
   const now = currentStep(project.steps);
   const nudgyStep = ui.nudgy && project.steps.find((s) => s.id === ui.nudgy?.stepId);
+  const built = allStepsDone(project);
 
   return (
-    <Screen>
+    <Screen
+      action={
+        built ? (
+          <Button
+            variant="primary"
+            onClick={() => {
+              a.finish();
+              router.push("/finish");
+            }}
+          >
+            FINISH MY BUILD
+          </Button>
+        ) : undefined
+      }
+    >
       <Eyebrow>NUDGY · AT THE BENCH</Eyebrow>
       <div className="flex items-end justify-between gap-3">
         <ScreenTitle>{option?.name}</ScreenTitle>
@@ -66,6 +83,13 @@ export default function BuildPage() {
           />
         ))}
       </ol>
+
+      {built && (
+        <Card className="flex flex-col gap-1.5" data-testid="all-done" role="status">
+          <CardTitle>ALL STEPS DONE</CardTitle>
+          <p className="text-[14px] leading-[1.45] text-ink-muted">Every step is checked off. Finish your build.</p>
+        </Card>
+      )}
 
       <NudgyCard
         prompt={ui.nudgy}

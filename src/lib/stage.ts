@@ -20,12 +20,23 @@ export const STEPPER: { stage: Stage; label: string; href: string }[] = [
 
 export type SegmentState = "current" | "done" | "future";
 
-/** Current segment is the open screen; reached segments are done and tappable. */
-export function stepperState(pathname: string, furthest: Stage): SegmentState[] {
+/** Current segment is the open screen; reached segments are done and tappable. Skipped stages stay future. */
+export function stepperState(pathname: string, furthest: Stage, skipped: Stage[] = []): SegmentState[] {
   return STEPPER.map((s) => {
     if (s.href === pathname) return "current";
+    if (skipped.includes(s.stage)) return "future";
     return stageIndex(s.stage) <= stageIndex(furthest) ? "done" : "future";
   });
+}
+
+/** Stages passed over: the circle when the maker finished without bringing a step to it. */
+export function skippedStages(project: Project): Stage[] {
+  return project.circlePostId ? [] : ["circle"];
+}
+
+/** Every step is done, so the build can be finished from the Build screen. */
+export function allStepsDone(project: Project): boolean {
+  return project.steps.length > 0 && project.steps.every((s) => s.status === "done");
 }
 
 /** Where to send a screen opened without the data it needs, or null if it can show. */
@@ -41,8 +52,10 @@ export function guardRedirect(pathname: string, project: Project): string | null
       if (!reached("build")) return guardRedirect("/build", project) ?? "/build";
       return reached("circle") && project.circlePostId ? null : "/build";
     case "/finish":
-      if (!reached("circle")) return guardRedirect("/circle", project) ?? "/circle";
-      return reached("finish") && project.finishedAt ? null : "/circle";
+      // Finish is reached from the circle (after help) or straight from Build (every step done).
+      if (reached("finish") && project.finishedAt) return null;
+      if (project.circlePostId) return guardRedirect("/circle", project) ?? "/circle";
+      return guardRedirect("/build", project) ?? "/build";
     default:
       return null;
   }

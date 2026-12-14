@@ -60,7 +60,7 @@ export default function StartPage() {
           onChange={(e) => setIdea(e.target.value)}
           rows={4}
           placeholder="Describe it in a sentence or two."
-          className="w-full resize-none rounded-[14px] border border-line bg-surface p-3 text-[15px] leading-[1.45] text-ink outline-none placeholder:text-ink-muted focus-visible:border-red"
+          className="w-full resize-none rounded-[14px] border border-line bg-surface p-3 text-[16px] leading-[1.45] text-ink outline-none placeholder:text-ink-muted focus-visible:border-red"
         />
       </label>
 

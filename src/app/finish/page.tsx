@@ -54,7 +54,7 @@ export default function FinishPage() {
         </Card>
       )}
 
-      <p className="font-label pt-1 text-center text-[20px] leading-[1.2]">
+      <p className="font-label pt-1 text-center text-[min(20px,5vw)] leading-[1.2]">
         <span className="block">MAKING ALONE STALLS. </span>
         <span className="block">MAKING TOGETHER FINISHES.</span>
       </p>

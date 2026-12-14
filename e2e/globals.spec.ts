@@ -123,3 +123,81 @@ test.describe("global P0 checks", () => {
     expect(size).toBeLessThan(300_000);
   });
 });
+
+async function doAllSteps(page: Page) {
+  const nudgy = page.getByTestId("nudgy");
+  for (const id of ["s1", "s2", "s3", "s4", "s5"]) {
+    const step = page.getByTestId(`step-${id}`);
+    await step.getByRole("button", { name: "Start", exact: true }).click();
+    if (await nudgy.isVisible()) await nudgy.getByRole("button", { name: "I've got it" }).click();
+    await step.getByRole("button", { name: "Done", exact: true }).click();
+  }
+}
+
+/** Nothing wider than the screen: no sideways scroll on the page or inside the app. */
+async function expectNoSideScroll(page: Page, where: string) {
+  const o = await page.evaluate(() => {
+    const s = document.getElementById("screen")!;
+    return { page: document.documentElement.scrollWidth - innerWidth, screen: s.scrollWidth - s.clientWidth };
+  });
+  expect(o, `side scroll on ${where}`).toEqual({ page: 0, screen: 0 });
+}
+
+test.describe("end to end without getting stuck", () => {
+  test.beforeEach(({}, info) => test.skip(info.project.name !== "phone", "phone only"));
+
+  test("all steps done on Build leads to Finish, circle shown as skipped", async ({ page }) => {
+    await toBuild(page);
+    await expect(page.getByRole("button", { name: "FINISH MY BUILD" })).toHaveCount(0);
+    await doAllSteps(page);
+    await expect(page.getByTestId("all-done")).toContainText("ALL STEPS DONE");
+    await page.getByRole("button", { name: "FINISH MY BUILD" }).click();
+    await expect(page).toHaveURL(/\/finish$/);
+    const recap = page.getByRole("list", { name: "Build recap" });
+    await expect(recap).toContainText("Scoped · SIMPLE STOOL");
+    await expect(recap).toContainText("Helped by · On my own");
+    await expect(page.locator('nav[aria-label=Progress] [data-state]')).toHaveCount(4);
+    const states = await page.locator("nav[aria-label=Progress] > *").evaluateAll((els) => els.map((e) => e.getAttribute("data-state")));
+    expect(states).toEqual(["done", "done", "future", "current"]);
+    await page.reload();
+    await expect(page).toHaveURL(/\/finish$/);
+    await page.getByRole("button", { name: "Count me in" }).click();
+    await expect(page.getByText("You're on next week's helper list.")).toBeVisible();
+  });
+});
+
+test.describe("phone widths", () => {
+  test.beforeEach(({}, info) => test.skip(info.project.name !== "phone", "phone only"));
+
+  for (const [w, h] of [[320, 640], [360, 740], [430, 932]] as const) {
+    test(`every screen fits ${w}x${h} with no sideways scroll`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto("/?reset=1");
+      await page.getByRole("button", { name: "Use demo project" }).click();
+      await expectNoSideScroll(page, "start");
+      await page.getByRole("button", { name: "CHECK IF I CAN BUILD IT" }).click();
+      await expect(page.getByTestId("verdict-card")).toContainText("BUILDABLE WITH CHANGES");
+      await page.getByTestId("option-mini").click();
+      await expectNoSideScroll(page, "scope");
+      await page.getByRole("button", { name: "START BUILDING" }).click();
+      await expectNoSideScroll(page, "build");
+      const nudgy = page.getByTestId("nudgy");
+      await page.getByTestId("step-s1").getByRole("button", { name: "Start", exact: true }).click();
+      await page.getByTestId("step-s1").getByRole("button", { name: "I'm stuck", exact: true }).click();
+      await nudgy.getByRole("button", { name: "Bring to circle" }).click();
+      await expect(page).toHaveURL(/\/circle$/);
+      await expectNoSideScroll(page, "circle");
+      const mine = page.getByTestId("post-p-maya");
+      await mine.getByRole("button", { name: /^Ask / }).click();
+      await mine.getByRole("button", { name: "Mark unblocked" }).click();
+      const finish = page.getByRole("button", { name: "FINISH MY BUILD" });
+      await expect(finish).toBeInViewport();
+      await finish.click();
+      await expect(page).toHaveURL(/\/finish$/);
+      await expectNoSideScroll(page, "finish");
+      await expect(page.getByRole("button", { name: "Count me in" })).toBeVisible();
+      await page.waitForTimeout(600); // let the page fade-in settle
+      await page.screenshot({ path: `artifacts/screens/w${w}-finish.png` });
+    });
+  }
+});

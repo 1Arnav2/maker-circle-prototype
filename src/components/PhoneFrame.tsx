@@ -14,11 +14,11 @@ export function PhoneFrame({ header, footer, children }: { header: ReactNode; fo
         className="relative flex h-dvh w-full flex-col overflow-clip bg-bg min-[500px]:h-[844px] min-[500px]:w-[390px] min-[500px]:rounded-[36px] min-[500px]:border-[1.5px] min-[500px]:border-ink"
       >
         <FrameContext.Provider value={frame}>
-          <header className="shrink-0 px-5 pt-5 pb-3">{header}</header>
-          <main id="screen" className="relative flex min-h-0 flex-1 flex-col overflow-y-auto">
+          <header className="shrink-0 px-5 pt-[max(20px,env(safe-area-inset-top))] pb-3 min-[500px]:pt-5">{header}</header>
+          <main id="screen" className="relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {children}
           </main>
-          <footer className="flex h-12 shrink-0 items-center justify-between border-t border-line px-5">{footer}</footer>
+          <footer className="flex min-h-12 shrink-0 items-center justify-between border-t border-line px-5 pb-[env(safe-area-inset-bottom)] min-[500px]:pb-0">{footer}</footer>
         </FrameContext.Provider>
       </div>
     </div>

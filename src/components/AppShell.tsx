@@ -16,10 +16,16 @@ export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const hydrated = useHydrated();
   const stage = useDemoStore((s) => s.project.stage);
+  const circleSkipped = useDemoStore((s) => !s.project.circlePostId);
   const reset = useDemoStore((s) => s.reset);
 
   // Images used later in the demo are fetched now so they work offline (PRD G5).
   preload("/img/incraftibles-logo-cream.png", { as: "image" });
+
+  // Each screen opens at its top, not at the scroll position of the one before.
+  useEffect(() => {
+    document.getElementById("screen")?.scrollTo(0, 0);
+  }, [pathname]);
 
   useEffect(() => {
     // Prefetch every screen so client navigation keeps working offline.
@@ -38,7 +44,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <PhoneFrame
-      header={<Stepper pathname={pathname} furthest={hydrated ? stage : "start"} />}
+      header={<Stepper pathname={pathname} furthest={hydrated ? stage : "start"} skipped={hydrated && circleSkipped ? ["circle"] : []} />}
       footer={
         <>
           {pathname === "/finish" ? (

@@ -5,8 +5,8 @@ import { Check } from "lucide-react";
 import { STEPPER, stepperState } from "@/lib/stage";
 import type { Stage } from "@/lib/types";
 
-export function Stepper({ pathname, furthest }: { pathname: string; furthest: Stage }) {
-  const states = stepperState(pathname, furthest);
+export function Stepper({ pathname, furthest, skipped = [] }: { pathname: string; furthest: Stage; skipped?: Stage[] }) {
+  const states = stepperState(pathname, furthest, skipped);
   return (
     <nav aria-label="Progress" className="grid grid-cols-4 gap-1.5">
       {STEPPER.map((s, i) => {
