@@ -124,5 +124,44 @@ export async function runDemoPath(page: Page, info: TestInfo, o: PathOptions) {
   await click(stepBtn("s4", "I'm stuck"));
   await expect(nudgy).toContainText("This might need a second pair of eyes. Bring it to Thursday's circle?");
   await shot("12-build-nudgy-handoff");
-  return { page, pause, shot, click, nudgy };
+
+  // 13 · Bring to circle
+  await click(nudgy.getByRole("button", { name: "Bring to circle" }));
+  await expect(page).toHaveURL(/\/circle$/);
+  const mine = page.getByTestId("post-p-maya");
+  const needEyes = page.getByTestId("col-need_eyes");
+  await expect(needEyes.locator("article").first()).toHaveAttribute("data-testid", "post-p-maya");
+  await expect(mine.getByText("Yours")).toBeVisible();
+  await expect(mine).toContainText("Servo twitches as soon as the lights turn on.");
+  await expect(mine).toContainText("Tried: Changed the code twice, lighter petal, different delay.");
+  await expect(mine.getByRole("img", { name: /Checkpoint photo/ })).toBeVisible();
+  await expect(page.getByText("THURSDAY MAKER CIRCLE")).toBeVisible();
+  await expect(page.getByText("Shared workshop · Brooklyn")).toBeVisible();
+  await shot("13-circle");
+
+  // 14 · Suggested match, Leo full
+  await expect(mine.getByTestId("suggestion")).toHaveText("Suggested: Sam · electronics, servos");
+  await expect(page.getByTestId("helper-h-leo")).toContainText("Full tonight");
+  await expect(page.getByTestId("helper-h-leo")).toHaveAttribute("data-full", "true");
+  await expect(page.getByTestId("helper-h-sam")).toContainText("2 asks left tonight");
+  await mine.scrollIntoViewIfNeeded();
+  await shot("14-circle-suggested");
+
+  // 15 · Ask Sam
+  await click(mine.getByRole("button", { name: "Ask Sam" }));
+  await expect(mine).toHaveAttribute("data-status", "matched");
+  await expect(mine).toContainText("Sam is on it");
+  await expect(needEyes.locator("article").first()).toHaveAttribute("data-testid", "post-p-maya");
+  await expect(page.getByTestId("helper-h-sam")).toContainText("1 ask left tonight");
+  await shot("15-circle-matched");
+
+  // 16 · Mark unblocked
+  await click(mine.getByRole("button", { name: "Mark unblocked" }));
+  const unblockedCol = page.getByTestId("col-unblocked");
+  await expect(unblockedCol.getByTestId("post-p-maya")).toBeVisible();
+  await expect(unblockedCol.getByTestId("post-p-maya")).toContainText("Sam: gave the servo its own 5V supply and joined the grounds. No more twitch.");
+  const finishBtn = page.getByRole("button", { name: "FINISH MY BUILD" });
+  await expect(finishBtn).toBeVisible();
+  await shot("16-circle-unblocked");
+  return { page, pause, shot, click, nudgy, finishBtn };
 }
