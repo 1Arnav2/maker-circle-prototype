@@ -35,6 +35,7 @@ interface Actions {
   saveCheckpoint: (stepId: string) => void;
   setHelpLevel: (level: HelpLevel) => void;
   askNudgy: (stepId: string) => void;
+  offerHandoff: (stepId: string) => void;
   acceptRiskCheck: () => void;
   dismissNudgy: () => void;
   openLastWorking: () => void;
@@ -135,6 +136,10 @@ export const useDemoStore = create<Store>()(
         askNudgy: (stepId) => {
           const step = get().project.steps.find((s) => s.id === stepId);
           if (step) set((s) => ({ ui: { ...s.ui, nudgy: onAskNudgy(step) } }));
+        },
+        offerHandoff: (stepId) => {
+          const step = get().project.steps.find((s) => s.id === stepId);
+          if (step) set((s) => ({ ui: { ...s.ui, nudgy: onMarkStuck(step) } }));
         },
         acceptRiskCheck: () =>
           set((s) => {

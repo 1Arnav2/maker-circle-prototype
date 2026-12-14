@@ -20,3 +20,7 @@ export function recapLines(project: Project, helpers: Helper[]): RecapLine[] {
     { label: "Finished", value: project.finishedAt ? formatDate(project.finishedAt) : "Not yet" },
   ];
 }
+
+export function formatTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).toLowerCase();
+}

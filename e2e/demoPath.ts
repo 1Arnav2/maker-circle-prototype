@@ -16,7 +16,9 @@ export async function runDemoPath(page: Page, info: TestInfo, o: PathOptions) {
   const screen = page.locator("#screen");
   const pause = () => (o.pace ? page.waitForTimeout(o.pace) : Promise.resolve());
   const shot = async (name: string) => {
-    if (o.shots) await page.screenshot({ path: `artifacts/screens/${name}-${info.project.name}${o.tag}.png` });
+    if (!o.shots) return;
+    await page.waitForTimeout(400); // let slide and fade animations settle
+    await page.screenshot({ path: `artifacts/screens/${name}-${info.project.name}${o.tag}.png` });
   };
   const click = async (target: ReturnType<Page["locator"]>) => {
     await target.click();
@@ -61,5 +63,66 @@ export async function runDemoPath(page: Page, info: TestInfo, o: PathOptions) {
   // 5 · Start building
   await click(start);
   await expect(page).toHaveURL(/\/build$/);
-  return { page, pause, shot, click };
+  const steps = page.locator("ol[aria-label=Steps] > li");
+  await expect(steps).toHaveCount(5);
+  await expect(page.getByTestId("step-s3").getByTestId("lamp")).toBeVisible();
+  await expect(page.getByTestId("step-s4").getByTestId("lamp")).toBeVisible();
+  for (const id of ["s1", "s2", "s5"]) await expect(page.getByTestId(`step-${id}`).getByTestId("lamp")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "HINT" })).toHaveAttribute("aria-pressed", "true");
+  await shot("05-build");
+
+  const nudgy = page.getByTestId("nudgy");
+  const stepBtn = (id: string, name: string) => page.getByTestId(`step-${id}`).getByRole("button", { name, exact: true });
+
+  // 6 · Step 1 Start, Done. Nudgy stays quiet on a non-risky step.
+  await click(stepBtn("s1", "Start"));
+  await expect(nudgy).toHaveCount(0);
+  await click(stepBtn("s1", "Done"));
+  await expect(page.getByTestId("step-s1")).toHaveAttribute("data-status", "done");
+  await shot("06-build-step1-done");
+
+  // 7 · Step 2 Start, Done, Save checkpoint
+  await expect(page.getByRole("button", { name: "Show me the last thing that worked" })).toHaveCount(0);
+  await click(stepBtn("s2", "Start"));
+  await click(stepBtn("s2", "Done"));
+  await click(stepBtn("s2", "Save checkpoint"));
+  await expect(page.getByTestId("step-s2").getByText("Checkpoint saved")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Show me the last thing that worked" })).toBeVisible();
+  await shot("07-build-checkpoint-saved");
+
+  // 8 · Step 3 Start: risky check
+  await click(stepBtn("s3", "Start"));
+  await expect(nudgy).toBeVisible();
+  await expect(nudgy).toContainText("This one's hard to undo. Want a quick check first?");
+  await shot("08-build-nudgy-risky");
+
+  // 9 · Yes, check: hint for step 3
+  await click(nudgy.getByRole("button", { name: "Yes, check" }));
+  await expect(page.getByTestId("help-text")).toHaveText("Check the open and closed position before the glue sets.");
+  await shot("09-build-nudgy-hint");
+
+  // 10 · Close, step 3 Done, step 4 Start, I've got it
+  await click(nudgy.getByRole("button", { name: "Got it" }));
+  await expect(nudgy).toHaveCount(0);
+  await click(stepBtn("s3", "Done"));
+  await click(stepBtn("s4", "Start"));
+  await expect(nudgy).toContainText("This one's hard to undo. Want a quick check first?");
+  await shot("10-build-nudgy-risky-s4");
+  await click(nudgy.getByRole("button", { name: "I've got it" }));
+  await expect(nudgy).toHaveCount(0);
+
+  // 11 · Show me the last thing that worked
+  await click(page.getByRole("button", { name: "Show me the last thing that worked" }));
+  const cpSheet = page.getByTestId("checkpoint-sheet");
+  await expect(cpSheet).toContainText("Servo moves. Lights off.");
+  await expect(cpSheet.getByRole("img", { name: /Checkpoint photo/ })).toBeVisible();
+  await shot("11-build-last-worked");
+  await click(cpSheet.getByRole("button", { name: "Close", exact: true }));
+  await expect(cpSheet).toHaveCount(0);
+
+  // 12 · Step 4 I'm stuck
+  await click(stepBtn("s4", "I'm stuck"));
+  await expect(nudgy).toContainText("This might need a second pair of eyes. Bring it to Thursday's circle?");
+  await shot("12-build-nudgy-handoff");
+  return { page, pause, shot, click, nudgy };
 }

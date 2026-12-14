@@ -11,7 +11,7 @@ export function PhoneFrame({ header, footer, children }: { header: ReactNode; fo
       <div
         ref={setFrame}
         data-testid="phone-frame"
-        className="relative flex h-dvh w-full flex-col overflow-hidden bg-bg min-[500px]:h-[844px] min-[500px]:w-[390px] min-[500px]:rounded-[36px] min-[500px]:border-[1.5px] min-[500px]:border-ink"
+        className="relative flex h-dvh w-full flex-col overflow-clip bg-bg min-[500px]:h-[844px] min-[500px]:w-[390px] min-[500px]:rounded-[36px] min-[500px]:border-[1.5px] min-[500px]:border-ink"
       >
         <FrameContext.Provider value={frame}>
           <header className="shrink-0 px-5 pt-5 pb-3">{header}</header>

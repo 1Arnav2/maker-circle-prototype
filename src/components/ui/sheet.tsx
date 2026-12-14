@@ -37,7 +37,7 @@ function SheetContent({
         {showCloseButton && (
           <SheetPrimitive.Close
             data-slot="sheet-close"
-            aria-label="Close"
+            aria-label="Dismiss"
             className="absolute top-2 right-2 inline-flex size-11 items-center justify-center rounded-[12px] text-ink"
           >
             <XIcon className="size-5" strokeWidth={1.75} />
