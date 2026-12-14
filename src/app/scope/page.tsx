@@ -28,7 +28,8 @@ export default function ScopePage() {
   useEffect(() => {
     if (!ready || scope || asked.current) return;
     asked.current = true;
-    getScope().then(loadScope);
+    const { idea, skill, partsPhoto } = useDemoStore.getState().project;
+    getScope({ idea, skill, partsPhoto }).then(loadScope);
   }, [ready, scope, loadScope]);
 
   if (!ready) return null;
