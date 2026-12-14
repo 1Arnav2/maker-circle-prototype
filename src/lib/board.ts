@@ -1,5 +1,5 @@
 import { lastWorking } from "./nudgy";
-import type { CircleNight, Post, PostStatus, Project, StepSeed } from "./types";
+import type { CircleNight, Helper, Post, PostStatus, Project, StepSeed } from "./types";
 
 export const MAYA_POST_ID = "p-maya";
 
@@ -13,6 +13,7 @@ export function createPostFromProject(project: Project, stuckStep: StepSeed, now
     tried: stuckStep.tried ?? "",
     tags: [...stuckStep.tags],
     status: "need_eyes",
+    stepId: stuckStep.id,
   };
   if (photo) post.photo = photo;
   return post;
@@ -44,6 +45,22 @@ export function markUnblocked(circle: CircleNight, postId: string, fix: string):
   const post = circle.posts.find((p) => p.id === postId);
   if (!post || post.status !== "matched") throw new Error("Post is not matched yet");
   return { ...circle, posts: circle.posts.map((p) => (p.id === postId ? { ...p, status: "unblocked", fix } : p)) };
+}
+
+export const SELF_FIX = "Maya: took a break, came back, and sorted it out.";
+export const EVERYONE_BUSY = "Everyone is busy tonight.";
+
+/** The "what fixed it" line: the scripted fix for that step and helper, else a plain one naming the helper. */
+export function fixFor(post: Post, helper: Helper | undefined, seedFixes: Record<string, string>): string {
+  if (!helper) return SELF_FIX;
+  return seedFixes[`${post.stepId}:${helper.id}`] ?? `${helper.name}: looked at it with Maya at the bench. Back on track.`;
+}
+
+/** No helper has asks left: Maya can still unblock her own card, so the night never dead-ends. */
+export function selfUnblock(circle: CircleNight, postId: string): CircleNight {
+  const post = circle.posts.find((p) => p.id === postId);
+  if (!post || post.status !== "need_eyes") throw new Error("Post is not waiting for eyes");
+  return { ...circle, posts: circle.posts.map((p) => (p.id === postId ? { ...p, status: "unblocked", fix: SELF_FIX } : p)) };
 }
 
 export type Column = Exclude<PostStatus, "matched">;

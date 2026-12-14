@@ -12,7 +12,7 @@ import { BoardColumn } from "@/components/BoardColumn";
 import { HelperCard } from "@/components/HelperCard";
 import { PostCard } from "@/components/PostCard";
 import { COLUMNS, MAYA_POST_ID, postsByColumn } from "@/lib/board";
-import { overlap, suggestHelper } from "@/lib/match";
+import { otherHelpers, pickHelper } from "@/lib/match";
 import { useDemoStore } from "@/store/useDemoStore";
 
 export default function CirclePage() {
@@ -36,8 +36,8 @@ export default function CirclePage() {
   if (!ready) return null;
 
   const cols = postsByColumn(circle.posts);
-  const best = mine && mine.status === "need_eyes" ? suggestHelper(mine, circle.helpers) : null;
-  const suggestion = best && mine ? { helper: best, skills: overlap(mine, best) } : null;
+  const pick = mine && mine.status === "need_eyes" ? pickHelper(mine, circle.helpers) : null;
+  const match = { pick, others: otherHelpers(circle.helpers, pick?.helper.id) };
   const unblocked = mine?.status === "unblocked";
 
   return (
@@ -83,9 +83,10 @@ export default function CirclePage() {
                 <PostCard
                   post={p}
                   helpers={circle.helpers}
-                  suggestion={p.id === MAYA_POST_ID ? suggestion : null}
+                  match={p.id === MAYA_POST_ID ? match : undefined}
                   onAsk={(helperId) => a.askHelper(p.id, helperId)}
                   onUnblock={() => a.markUnblocked(p.id)}
+                  onSelfUnblock={() => a.selfUnblock(p.id)}
                 />
               </motion.div>
             ))}

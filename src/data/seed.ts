@@ -15,8 +15,10 @@ export const CHECKPOINT_NOTES: Record<string, string> = {
   s3: "Dry fit stands level.",
 };
 
-/** Seed fix text shown when a matched post is marked unblocked, by post owner. */
-export const FIX_TEXT = "Sam: set it on a flat bench, found the high leg, trimmed 2 mm. Solid now.";
+/** Scripted fix lines, by "<stepId>:<helperId>". Other pairs get a plain line naming the helper. */
+export const SEED_FIXES: Record<string, string> = {
+  "s4:h-sam": "Sam: set it on a flat bench, found the high leg, trimmed 2 mm. Solid now.",
+};
 
 export { MAYA_POST_ID } from "@/lib/board";
 

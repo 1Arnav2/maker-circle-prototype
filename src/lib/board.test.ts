@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { askHelper, asksLabel, removePost, createPostFromProject, markUnblocked, postsByColumn, upsertPost } from "./board";
+import { askHelper, asksLabel, fixFor, removePost, selfUnblock, SELF_FIX, createPostFromProject, markUnblocked, postsByColumn, upsertPost } from "./board";
 import { cp, helper, post, step } from "./fixtures.test-helpers";
 import { initialCircle, initialProject } from "@/data/seed";
 import type { CircleNight } from "./types";
@@ -66,5 +66,22 @@ describe("board", () => {
   });
   it("removes a post by id", () => {
     expect(removePost(circleWith(), "p").posts).toEqual([]);
+  });
+  it("uses the scripted fix for Sam on step 4, a plain line for anyone else", () => {
+    const seed = { "s4:h-sam": "Scripted." };
+    const sam = helper({ id: "h-sam", name: "Sam" });
+    const priya = helper({ id: "h-priya", name: "Priya" });
+    expect(fixFor(post({ stepId: "s4" }), sam, seed)).toBe("Scripted.");
+    expect(fixFor(post({ stepId: "s1" }), sam, seed)).toBe("Sam: looked at it with Maya at the bench. Back on track.");
+    expect(fixFor(post({ stepId: "s4" }), priya, seed)).toBe("Priya: looked at it with Maya at the bench. Back on track.");
+    expect(fixFor(post({ stepId: "s4" }), undefined, seed)).toBe(SELF_FIX);
+  });
+  it("lets Maya unblock her own card when nobody can be asked", () => {
+    const c = selfUnblock(circleWith(), "p");
+    expect(c.posts[0]).toMatchObject({ status: "unblocked", fix: SELF_FIX });
+    expect(() => selfUnblock(c, "p")).toThrow();
+  });
+  it("records which step a post is about", () => {
+    expect(createPostFromProject(initialProject(), step({ id: "s5" }), NOW).stepId).toBe("s5");
   });
 });

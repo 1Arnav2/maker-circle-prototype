@@ -91,6 +91,8 @@ export interface Post {
   status: PostStatus;
   helperId?: string;
   fix?: string;
+  /** the build step this post is about (Maya's posts) */
+  stepId?: string;
 }
 
 export interface CircleNight {

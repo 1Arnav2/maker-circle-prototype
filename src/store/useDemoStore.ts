@@ -8,11 +8,11 @@ import {
   DEMO_IDEA,
   DEMO_PARTS_PHOTO,
   DEMO_SKILL,
-  FIX_TEXT,
+  SEED_FIXES,
   initialCircle,
   initialProject,
 } from "@/data/seed";
-import { askHelper as askHelperRule, createPostFromProject, MAYA_POST_ID, markUnblocked as markUnblockedRule, removePost, upsertPost } from "@/lib/board";
+import { askHelper as askHelperRule, createPostFromProject, fixFor, MAYA_POST_ID, markUnblocked as markUnblockedRule, removePost, selfUnblock as selfUnblockRule, upsertPost } from "@/lib/board";
 import { onAskNudgy, onMarkStuck, onStartStep } from "@/lib/nudgy";
 import { advanceStage } from "@/lib/stage";
 import { ensureSteps, setStatus, stepsReplaced } from "@/lib/steps";
@@ -44,6 +44,7 @@ interface Actions {
   bringToCircle: () => void;
   askHelper: (postId: string, helperId: string) => void;
   markUnblocked: (postId: string) => void;
+  selfUnblock: (postId: string) => void;
   finish: () => void;
   volunteer: () => void;
   reset: () => void;
@@ -182,11 +183,13 @@ export const useDemoStore = create<Store>()(
         markUnblocked: (postId) =>
           set((s) => {
             const post = s.circle.posts.find((p) => p.id === postId);
-            const circle = markUnblockedRule(s.circle, postId, FIX_TEXT);
+            const helper = s.circle.helpers.find((h) => h.id === post?.helperId);
+            const circle = post ? markUnblockedRule(s.circle, postId, fixFor(post, helper, SEED_FIXES)) : s.circle;
             const helpedBy = post?.owner === "maya" ? post.helperId : s.project.helpedBy;
             return { circle, project: { ...s.project, helpedBy } };
           }),
 
+        selfUnblock: (postId) => set((s) => ({ circle: selfUnblockRule(s.circle, postId), project: { ...s.project, helpedBy: undefined } })),
         finish: () =>
           patchProject((p) => ({ finishedAt: p.finishedAt ?? now(), stage: advanceStage(p.stage, "finish") })),
         volunteer: () => patchProject(() => ({ volunteered: true })),
