@@ -11,6 +11,7 @@ import { Photo } from "@/components/art/Photo";
 import { compressImage } from "@/components/compressImage";
 import { useDemoStore } from "@/store/useDemoStore";
 import type { Skill } from "@/lib/types";
+import { ideaError } from "@/lib/start";
 
 const SKILLS: { id: Skill; label: string }[] = [
   { id: "new", label: "New" },
@@ -30,21 +31,28 @@ export default function StartPage() {
   const submitStart = useDemoStore((s) => s.submitStart);
   if (!ready) return null;
 
-  const canSubmit = project.idea.trim().length > 0;
+  const error = ideaError(project.idea);
+  const canSubmit = !error;
 
   return (
     <Screen
       action={
-        <Button
-          variant="primary"
-          disabled={!canSubmit}
-          onClick={() => {
-            submitStart();
-            router.push("/scope");
-          }}
-        >
-          CHECK IF I CAN BUILD IT
-        </Button>
+        <div className="flex flex-col gap-1.5">
+          {error && (
+            <p role="status" data-testid="idea-error" className="text-center text-[13px] text-ink-muted">{error}</p>
+          )}
+          <Button
+            variant="primary"
+            disabled={!canSubmit}
+            onClick={() => {
+              if (!canSubmit) return;
+              submitStart();
+              router.push("/scope");
+            }}
+          >
+            CHECK IF I CAN BUILD IT
+          </Button>
+        </div>
       }
     >
       <ScreenTitle className="pt-2">WHAT ARE YOU MAKING?</ScreenTitle>

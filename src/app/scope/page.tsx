@@ -76,6 +76,10 @@ export default function ScopePage() {
         <CardTitle>YOUR FIRST STEP</CardTitle>
         <p className="text-[14px] leading-[1.45]">{scope.firstStep}</p>
       </Card>
+
+      <Button variant="text" className="self-center" onClick={() => router.push("/")}>
+        Change my idea
+      </Button>
     </Screen>
   );
 }
