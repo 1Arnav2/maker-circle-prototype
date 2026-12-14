@@ -1,5 +1,24 @@
 # STATUS: Maker Circle prototype
-Last updated: 2026-12-13 (build session 1)
+Last updated: 2026-12-14 (paths and deploy session)
+
+## Dec 14: every path ends on Finish, published
+**Live URL:** https://maker-circle-prototype.vercel.app (Vercel, Hobby, account arnavambre2003-5960, `DEMO_MODE=true` for Production) · **GitHub:** https://github.com/1Arnav2/maker-circle-prototype (public, branch `main`, connected to the Vercel project)
+
+Test results (Dec 14):
+- `npm run typecheck`, `npm run lint`: clean. `npm test`: 62 passed. `npm run build`: succeeds.
+- `npm run e2e` (local production build): 78 passed, 0 failed, 14 skipped by design (phone-only checks skip at 1440x900). Demo path at 900 ms per click: 23.4 s.
+- `e2e/paths.spec.ts` against the live URL: 54 passed, 0 failed, 2 skipped by design (offline only runs locally). No console errors on any path.
+- Live, fresh logged-out browser: heading visible in 291 ms (390x844) and 223 ms (1440x900); Reset demo returns to an empty Start.
+- How to deploy again: `vercel --prod` from this folder, or push to `main` (the GitHub repo is connected).
+
+What changed (one commit per fix):
+- `docs/PATHS.md` maps every screen, button and route. `e2e/paths.spec.ts` has one test per path, each ending on Finish, at 390x844 and 1440x900, failing on any console error; the main path also runs offline.
+- Start: an empty or blank idea shows "Describe your idea to continue." under the disabled button (`src/lib/start.ts`).
+- Scope: "Change my idea" goes back to Start. Picking the other version after building regenerates steps and clears old checkpoints and Maya's old circle card (`stepsReplaced`, `removePost`).
+- Build: "Show me the last thing that worked" is always there; before any checkpoint it shows "Nothing saved yet. Finish a step, then tap Save checkpoint." A stuck step has "Keep going". Finishing every step shows ALL STEPS DONE and FINISH MY BUILD (from Dec 13).
+- Circle: if no skills match (e.g. stuck on Sand and finish) the card suggests any helper with asks left: "Suggested: Priya · free to help tonight". "Ask someone else" lists every other helper with asks left; full helpers are never offered. The fix line names whoever helped (Sam's scripted line only for step 4). If every helper is full, "Everyone is busy tonight." with "I fixed it myself" (`pickHelper`, `otherHelpers`, `fixFor`, `selfUnblock`).
+- Finish: "Start over" under the closing line.
+- 62 unit tests (13 new). README rewritten. Branch renamed from `master` to `main`. `docs/DEMO_GUIDE.md` for the team.
 
 ## Final summary
 **State: done. CHANGE 01 is applied: Maya builds a small wooden stool. Arnav confirmed in chat on Dec 13.**
@@ -30,8 +49,7 @@ Last updated: 2026-12-13 (build session 1)
 - Jo's curls are drawn as cream-filled outlines rather than gray: docs/03 allows no fill but cream.
 
 **For Arnav to do yourself**
-- Restart your own `npm run start` on port 3000 (Ctrl+C, then `npm run build && npm run start`): two of this session's builds rewrote `.next` under it before the separate e2e build folder was added.
-- Deploy (optional): `npx vercel login`, then `npx vercel --prod` from this folder.
+- Optional: turn on two-factor authentication for the Vercel account (the CLI suggested it at login).
 - PRD §8: try the click path on 2 teammates.
 
 ## Where things stand
