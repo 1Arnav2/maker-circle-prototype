@@ -9,7 +9,6 @@ export function HelperCard({ helper }: { helper: Helper }) {
     <li
       data-testid={`helper-${helper.id}`}
       data-full={full}
-      aria-disabled={full}
       className={`flex min-w-0 flex-col gap-1.5 rounded-[14px] border p-2.5 ${full ? "border-line bg-bg" : "border-line bg-surface"}`}
     >
       <div className="flex items-center gap-2">

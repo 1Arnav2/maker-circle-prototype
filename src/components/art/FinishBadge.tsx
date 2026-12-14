@@ -13,7 +13,6 @@ export function FinishBadge({ color = "var(--bg)", className }: { color?: string
       <circle cx="80" cy="70" r="42" {...S} />
       <text x="80" y="66" textAnchor="middle" fill={color} style={{ fontFamily: "var(--font-display)", fontSize: 17 }}>FIRST</text>
       <text x="80" y="88" textAnchor="middle" fill={color} style={{ fontFamily: "var(--font-display)", fontSize: 17 }}>FINISH</text>
-      <path d="M62 44l4 4 8-8" {...S} transform="translate(6 -6)" />
     </svg>
   );
 }

@@ -163,5 +163,21 @@ export async function runDemoPath(page: Page, info: TestInfo, o: PathOptions) {
   const finishBtn = page.getByRole("button", { name: "FINISH MY BUILD" });
   await expect(finishBtn).toBeVisible();
   await shot("16-circle-unblocked");
-  return { page, pause, shot, click, nudgy, finishBtn };
+
+  // 17 · Finish my build
+  await click(finishBtn);
+  await expect(page).toHaveURL(/\/finish$/);
+  await expect(page.getByRole("img", { name: "First finish badge" })).toBeVisible();
+  const recap = page.getByRole("list", { name: "Build recap" });
+  await expect(recap).toContainText("Scoped · ONE-PETAL TEST");
+  await expect(recap).toContainText("Checkpoints · 1 saved");
+  await expect(recap).toContainText("Helped by · Sam at Thursday's circle");
+  await expect(recap).toContainText("Finished · ");
+  await expect(page.getByText("MAKING ALONE STALLS. MAKING TOGETHER FINISHES.")).toBeVisible();
+  await shot("17-finish");
+
+  // 18 · Count me in
+  await click(page.getByRole("button", { name: "Count me in" }));
+  await expect(page.getByText("You're on next week's helper list.")).toBeVisible();
+  await shot("18-finish-volunteered");
 }
