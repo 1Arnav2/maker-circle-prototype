@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   // Keep prefetched pages in the client cache for an hour so the demo
   // keeps working when the network drops after first load (PRD G5).
   experimental: {

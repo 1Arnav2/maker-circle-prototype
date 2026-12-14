@@ -1,0 +1,48 @@
+{
+  "verdict": "buildable_with_changes",
+  "reason": "You have the core parts. The servo and lights need their own power to run together.",
+  "options": [
+    {
+      "id": "mini",
+      "name": "ONE-PETAL TEST",
+      "time": "Tonight · about 2 hrs",
+      "summary": "One petal that opens and one light that turns on.",
+      "steps": [
+        { "id": "s1", "title": "Get the servo moving with a test sketch", "risky": false, "tags": ["code", "servos"],
+          "help": { "hint": "Start with the example sweep sketch.", "explain": "The sweep example proves the servo and wiring work before you add anything else.", "show": "Open File, Examples, Servo, Sweep. Set the pin to 9 and upload." } },
+        { "id": "s2", "title": "Attach one petal and test the motion", "risky": false, "tags": ["servos"],
+          "help": { "hint": "Tape it first, glue later.", "explain": "Taping lets you adjust the angle before anything is permanent.", "show": "Tape the petal to the servo horn at 0 degrees, run the sweep, and adjust until it opens fully." } },
+        { "id": "s3", "title": "Glue the petal hinge", "risky": true, "tags": ["finishing"],
+          "help": { "hint": "Check the open and closed position before the glue sets.", "explain": "Once glued, the hinge angle is fixed, so test both ends of the motion first.", "show": "Run the sweep once more with the petal taped. Mark both positions in pencil, then glue at the marks." } },
+        { "id": "s4", "title": "Wire the lights to power with the servo", "risky": true, "tags": ["electronics", "servos"],
+          "help": { "hint": "Does the servo share power with the lights?", "explain": "When the servo and lights draw from one USB supply, the voltage dips and the servo twitches.", "show": "Give the servo its own 5V supply and connect the grounds together. Keep the signal wire on pin 9." },
+          "stuckQuestion": "Servo twitches as soon as the lights turn on.",
+          "tried": "Changed the code twice, lighter petal, different delay." },
+        { "id": "s5", "title": "Trigger it when you step away", "risky": false, "tags": ["code"],
+          "help": { "hint": "Start with a simple timer before a sensor.", "explain": "A timer proves the open and light sequence works before you add detection.", "show": "Open the petal and turn on the light after 25 minutes of no button press." } }
+      ]
+    },
+    {
+      "id": "full",
+      "name": "FULL FLOWER",
+      "time": "2 weekends",
+      "summary": "Five petals, an LED ring, and a sensor that knows you left.",
+      "steps": [
+        { "id": "f1", "title": "Build the one-petal test first", "risky": false, "tags": ["servos"],
+          "help": { "hint": "Prove one petal before five.", "explain": "Everything in the full flower repeats the one-petal setup.", "show": "Follow the one-petal steps, then return here." } },
+        { "id": "f2", "title": "Design a five-petal hinge ring", "risky": false, "tags": ["3d printing"],
+          "help": { "hint": "Print a small fit test first.", "explain": "Parts vary by about a millimeter, so a fit test saves a full print.", "show": "Print one hinge segment, check the fit on the servo horn, then print the ring." } },
+        { "id": "f3", "title": "Cut and glue all five petals", "risky": true, "tags": ["finishing"],
+          "help": { "hint": "Cut one, test, then cut four.", "explain": "One tested petal becomes the template for the rest.", "show": "Trace the tested petal four times, cut, and glue at the marked angle." } },
+        { "id": "f4", "title": "Wire the LED ring and servo on separate power", "risky": true, "tags": ["electronics", "servos"],
+          "help": { "hint": "Two loads, two supplies, one shared ground.", "explain": "Separate supplies stop the servo from twitching when the ring draws current.", "show": "Use a 5V 2A supply for the servo, USB for the board and ring, and join the grounds." } },
+        { "id": "f5", "title": "Add a presence sensor", "risky": false, "tags": ["electronics", "code"],
+          "help": { "hint": "Test the sensor alone first.", "explain": "Reading the sensor on its own shows its range before it controls the flower.", "show": "Wire the sensor to pin 2 and print its value every second." } }
+      ]
+    }
+  ],
+  "partsHave": ["Servo", "LED strip", "Arduino Nano", "Cardstock petals", "Jumper wires", "USB cable"],
+  "partsNeed": ["5V power supply for the servo", "Hinge pins"],
+  "riskySteps": ["Glue the petal hinge", "Wire the lights to power with the servo"],
+  "firstStep": "Get the servo moving with a test sketch, before anything is glued."
+}

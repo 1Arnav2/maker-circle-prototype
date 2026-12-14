@@ -1,0 +1,26 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { FrameContext } from "./FrameContext";
+
+/** 390x844 frame centered on cream at desktop; full-bleed under 500 px (PRD G1). */
+export function PhoneFrame({ header, footer, children }: { header: ReactNode; footer: ReactNode; children: ReactNode }) {
+  const [frame, setFrame] = useState<HTMLElement | null>(null);
+  return (
+    <div className="flex min-h-dvh items-center justify-center bg-bg min-[500px]:p-6">
+      <div
+        ref={setFrame}
+        data-testid="phone-frame"
+        className="relative flex h-dvh w-full flex-col overflow-hidden bg-bg min-[500px]:h-[844px] min-[500px]:w-[390px] min-[500px]:rounded-[36px] min-[500px]:border-[1.5px] min-[500px]:border-ink"
+      >
+        <FrameContext.Provider value={frame}>
+          <header className="shrink-0 px-5 pt-5 pb-3">{header}</header>
+          <main id="screen" className="relative flex min-h-0 flex-1 flex-col overflow-y-auto">
+            {children}
+          </main>
+          <footer className="flex h-12 shrink-0 items-center justify-between border-t border-line px-5">{footer}</footer>
+        </FrameContext.Provider>
+      </div>
+    </div>
+  );
+}
