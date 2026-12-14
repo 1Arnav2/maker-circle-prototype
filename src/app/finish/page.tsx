@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { Check } from "lucide-react";
 import { Screen } from "@/components/Screen";
@@ -17,6 +18,8 @@ export default function FinishPage() {
   const project = useDemoStore((s) => s.project);
   const helpers = useDemoStore((s) => s.circle.helpers);
   const volunteer = useDemoStore((s) => s.volunteer);
+  const reset = useDemoStore((s) => s.reset);
+  const router = useRouter();
   const [later, setLater] = useState(false);
   if (!ready) return null;
 
@@ -58,6 +61,16 @@ export default function FinishPage() {
         <span className="block">MAKING ALONE STALLS. </span>
         <span className="block">MAKING TOGETHER FINISHES.</span>
       </p>
+      <button
+        type="button"
+        onClick={() => {
+          reset();
+          router.replace("/");
+        }}
+        className="min-h-11 self-center px-2 font-mono text-[14px] text-bg underline underline-offset-2"
+      >
+        Start over
+      </button>
       <div className="flex justify-center pt-1 pb-2">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/img/incraftibles-logo-cream.png" alt="The Incraftibles" width={162} height={40} className="h-10 w-auto" />
