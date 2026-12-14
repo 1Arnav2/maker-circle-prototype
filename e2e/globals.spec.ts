@@ -104,7 +104,7 @@ test.describe("global P0 checks", () => {
     await toBuild(page);
     await page.getByRole("button", { name: "SHOW ME" }).click();
     await page.getByRole("button", { name: "Ask Nudgy" }).click();
-    await expect(page.getByTestId("help-text")).toHaveText("Open File, Examples, Servo, Sweep. Set the pin to 9 and upload.");
+    await expect(page.getByTestId("help-text")).toHaveText("Clamp the board, measure 45 cm from the squared end four times, and mark each line with a square.");
   });
 
   test("S-4 a picked parts photo is compressed under 300 KB", async ({ page }) => {

@@ -10,7 +10,7 @@ describe("steps", () => {
     const s = stepsForOption(CACHED_SCOPE, "mini");
     expect(s).toHaveLength(5);
     expect(s.every((x) => x.status === "todo")).toBe(true);
-    expect(s.filter((x) => x.risky).map((x) => x.id)).toEqual(["s3", "s4"]);
+    expect(s.filter((x) => x.risky).map((x) => x.id)).toEqual(["s2", "s4"]);
   });
   it.each([
     ["todo", "doing"], ["doing", "done"], ["doing", "stuck"], ["stuck", "doing"], ["stuck", "done"],

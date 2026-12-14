@@ -11,7 +11,7 @@ describe("recap", () => {
     };
     const lines = recapLines(project, [helper({ id: "h-sam", name: "Sam" })]);
     expect(lines.map((l) => `${l.label} · ${l.value}`)).toEqual([
-      "Scoped · ONE-PETAL TEST",
+      "Scoped · SIMPLE STOOL",
       "Checkpoints · 1 saved",
       "Helped by · Sam at Thursday's circle",
       `Finished · ${formatDate("2026-12-16T21:00:00.000Z")}`,

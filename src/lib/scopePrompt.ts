@@ -8,7 +8,7 @@ Rules:
 - reason: one sentence, plain words.
 - options: exactly two. "mini" is finishable in one evening with parts they already have. "full" is the complete version.
 - Each option has 4 to 6 steps. Mark risky=true only for steps that are hard to undo: cutting, drilling, soldering, gluing, wiring power, flashing firmware.
-- tags: for each step, 1 to 3 lowercase skills a helper would need (e.g. electronics, servos, woodworking, finishing, 3d printing, sewing, code).
+- tags: for each step, 1 to 3 lowercase skills a helper would need (e.g. electronics, woodworking, finishing, 3d printing, sewing, code).
 - help: for each step give three texts. hint: one short nudge, no answer. explain: why it works, 2 sentences. show: the direct answer, 2 to 3 sentences.
 - partsHave: only parts the maker listed or showed. partsNeed: the fewest extra parts needed.
 - firstStep: the smallest action that proves the idea works.

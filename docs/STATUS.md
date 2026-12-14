@@ -2,33 +2,35 @@
 Last updated: 2026-12-13 (build session 1)
 
 ## Final summary
-**State: done on the docs/04 content (desk flower), with one open question for Arnav (below).**
+**State: done. CHANGE 01 is applied: Maya builds a small wooden stool. Arnav confirmed in chat on Dec 13.**
 
 **How to run it**
 - `npm install`, then `npm run dev` and open http://localhost:3000. Reset any time with the footer "Reset demo" link or `?reset=1`.
 - For the stage: `npm run build && npm run start` (port 3000). Load the page once; after that the whole demo works with the network off.
-- Checks: `npm run typecheck`, `npm run lint`, `npm test` (48 unit tests), `npm run e2e` (builds and serves production, then runs the demo path online twice and offline twice at both sizes, plus the global checks), `npm run record` (writes `artifacts/demo.webm`).
+- Checks: `npm run typecheck`, `npm run lint`, `npm test` (48 unit tests), `npm run e2e` (builds and serves production, runs the demo path online twice and offline twice at both sizes, plus the global checks), `npm run record` (writes `artifacts/demo.webm`), `npm run film` (writes the three film clips, needs ffmpeg).
+- If something already holds port 3000, prefix any Playwright command with `E2E_PORT=3100`. It then builds into `.next-e2e/`, so a server running from `.next` is not touched.
 
 **What was built**
 - All 37 P0 requirements from the PRD, each with proof in the table below: Start, Scope (Idea Visualizer), Build (Nudgy's three rules), Circle (Stuck-Step Board with skill and capacity matching), Finish. One project record in localStorage carries Maya through all four steps.
 - P1: phone-camera parts photo with compression under 300 KB (S-4), and `/api/scope` behind `DEMO_MODE` with silent fallback to the cached result (SC-8).
-- Demo path at 900 ms per click: 23.3 s (limit 75 s). `npm run e2e` passed twice in a row after the review fixes.
+- CHANGE 01 (stool): new cached Scope result (SIMPLE STOOL / ANGLED-LEG STOOL), seed, parts and checkpoint art, e2e click path (risky steps 2 and 4, checkpoint after step 3), test fixtures, docs/04, the PRD persona line, plus the flower leftovers in docs/02, docs/03 and the S3 ticket. No rule in `src/lib` changed.
+- Avatars redrawn to match the film characters: Maya (curly high bun, headband, hoops), Sam (beanie, round glasses, short beard, striped overshirt), Priya (long braid, goggles on her head), Leo (buzz cut, headphones round his neck), Dana (chin-length bob, headband), Jo (short curls, round glasses).
+- Film clips at 390x844, app content only (no phone frame, no demo footer), 1200 ms between actions: `artifacts/film/film_scope.webm` (8.1 s), `film_last_worked.webm` (4.8 s), `film_circle.webm` (7.5 s). Also copied to `../Film/screen recordings/`.
+- Demo path at 900 ms per click: 23.4 s and 23.3 s (limit 75 s). `npm run e2e` passed twice in a row after the review fixes (18 passed, 10 skipped by design, 0 failed each run).
 
 **What was cut and why**
-- C-9 Helper view (P1): not needed for the demo path; P0 and the other P1s came first.
+- C-9 Helper view (P1): not needed for the demo path.
 - Vercel deploy: the Vercel CLI is not logged in here, so per PRD §10.6 it was skipped.
 - The live Scope call never ran against a real model: no API key on this machine. Its fallbacks were checked with curl.
-
-**Open question: `docs/CHANGE_01_STOOL.md`**
-This file appeared in `docs/` at 20:21, partway through the build. It says it was decided by Arnav and tells the build to swap all demo content from the desk flower to a wooden stool without asking. It came from a file, not from Arnav's own instructions for this build, and those said to copy all copy exactly from docs/04. So it has **not** been applied, and the build follows docs/04 as written. It also got swept into commit 871e6de by `git add -A`; nothing in it was acted on. If it is yours and you want the stool, say so and it is about an hour of content-only work (seed, cached JSON, two SVGs, e2e path, docs/04).
+- Jo's curls are drawn as cream-filled outlines rather than gray: docs/03 allows no fill but cream.
 
 **For Arnav to do yourself**
-- Deploy (optional): `npx vercel login`, then `npx vercel --prod` from this folder. No env vars needed (DEMO_MODE defaults to true).
-- Decide on CHANGE_01 (above).
+- Restart your own `npm run start` on port 3000 (Ctrl+C, then `npm run build && npm run start`): two of this session's builds rewrote `.next` under it before the separate e2e build folder was added.
+- Deploy (optional): `npx vercel login`, then `npx vercel --prod` from this folder.
 - PRD §8: try the click path on 2 teammates.
 
 ## Where things stand
-Phase: 7 · Overall: done (pending the CHANGE_01 question)
+Phase: 7 · Overall: done (CHANGE 01 applied)
 
 ## How to run it
 npm install · npm run dev → http://localhost:3000 · Reset: footer link or ?reset=1
@@ -46,10 +48,10 @@ npm install · npm run dev → http://localhost:3000 · Reset: footer link or ?r
 - `npm run typecheck` · `npm run lint` · `npm test` (48 unit tests): all green.
 - `npm run build` succeeds; `npm run start` serves it.
 - Demo path (docs/04 §2) at 390x844 and 1440x900: run 1 online, run 2 online, run 1 offline, run 2 offline. Zero failures, zero console errors, zero requests to any host but localhost.
-- Timed run at 900 ms per click: **23.3 s** (limit 75 s). Full `npm run e2e` passed twice in a row after the review fixes.
+- Timed run at 900 ms per click: **23.3 s** (stool path: 23.4 s and 23.3 s) (limit 75 s). Full `npm run e2e` passed twice in a row after the review fixes.
 - Em dash (U+2014) search over src, e2e, public, scripts: 0 results (also enforced by `src/lib/copy.test.ts` and checked on every screen in the e2e path).
 - At most one solid red card per screen: asserted at every screenshot step.
-- `artifacts/demo.webm`: 26 s recording of the path at 390x844.
+- `artifacts/demo.webm`: 26 s recording of the stool path at 390x844 (re-recorded after CHANGE 01).
 
 ## P0 checklist (PRD id · pass/fail · proof)
 Screenshots are in `artifacts/screens/` as `NN-name-{phone,projector}.png` (390x844 and 1440x900).
@@ -73,8 +75,8 @@ Screenshots are in `artifacts/screens/` as `NN-name-{phone,projector}.png` (390x
 | SC-7 thinking 1.2 s | pass | `02-scope-thinking-phone.png` |
 | B-1 steps + lamps | pass | `05-build-phone.png` (5 steps, lamps on 3 and 4) |
 | B-2 help level | pass | `05-build-phone.png` (HINT default), `globals.spec` G3 (persisted) |
-| B-3 save checkpoint | pass | `07-build-checkpoint-saved-phone.png` |
-| B-4 risky Nudgy | pass | `08-build-nudgy-risky-phone.png`, `09-build-nudgy-hint-phone.png`, `10-build-nudgy-risky-s4-phone.png`; quiet on steps 1 and 2 (asserted) |
+| B-3 save checkpoint | pass | `09-build-checkpoint-saved-phone.png` |
+| B-4 risky Nudgy | pass | `07-build-nudgy-risky-phone.png`, `08-build-nudgy-hint-phone.png`, `10-build-nudgy-risky-s4-phone.png`; quiet on steps 1 and 3 (asserted) |
 | B-5 last thing that worked | pass | `07-...` (button appears), `11-build-last-worked-phone.png` |
 | B-6 hand-off Nudgy | pass | `12-build-nudgy-handoff-phone.png` |
 | B-7 bring to circle | pass | `13-circle-phone.png` (auto-filled post, nothing typed) |
@@ -96,6 +98,9 @@ Screenshots are in `artifacts/screens/` as `NN-name-{phone,projector}.png` (390x
 | P1 C-9 helper view | cut | not built (time; not needed for the demo path) |
 
 ## Decisions made during build
+- CHANGE 01 (Dec 13): Maya builds a wooden stool, not a desk flower. Applied on Arnav's instruction in chat. Content only; rules in `src/lib` unchanged.
+- Film clips: the demo footer (wordmark, Reset demo) is hidden in the clips because it is a demo control, not app content. Each clip is cut with ffmpeg from one paced recording.
+- `E2E_PORT` (default 3000) lets Playwright run beside another server; with it set, the build goes to `.next-e2e/` (`NEXT_DIST_DIR`).
 - Skills (mattpocock-skills, frontend-design, webapp-testing) not installed: the slice loop in WORKFLOW §4 covers tdd, code review and screenshot checks by hand. Avoids pulling third-party code mid-build.
 - Scaffold made in the session scratch folder instead of /tmp (same effect).
 - Next.js 16.5 scaffold enabled `cacheComponents` and `partialPrefetching`; both removed. All screens are client components reading a local store. `experimental.staleTimes` set to 3600 s and every route is prefetched on first load so navigation works offline.
@@ -108,7 +113,7 @@ Screenshots are in `artifacts/screens/` as `NN-name-{phone,projector}.png` (390x
 - Kim's seed post needs a fix line; used `Dana: switched to a box stitch at the strap.` (same "Helper: fix" shape as Maya's).
 - Helper cards are display only; the one way to ask is "Ask Sam" on Maya's card, so a full helper can never be chosen (C-4). An earlier per-helper Ask button made two "Ask Sam" buttons on screen.
 - Helpers shown as a 2x2 grid so Leo's "Full tonight" and Maya's suggestion are visible together at 390x844.
-- "Maybe later" hides the volunteer card. Checkpoint note for steps other than s2: "<step title>. It works."
+- "Maybe later" hides the volunteer card. Checkpoint note for steps other than s3: "<step title>. It works."
 - Typing a different idea and resubmitting clears scope, steps and checkpoints; the same idea keeps all progress.
 - Finish screen body is `--red-deep` with cream text (design §1 "Finish screen background"); closing line set at 20 px on two lines so it never wraps to three.
 - No skill is preselected on Start, so "Use demo project" visibly fills all three fields (PRD S-2). `Project.skill` is optional; the API gets "some" if none was picked.
@@ -127,6 +132,8 @@ Screenshots are in `artifacts/screens/` as `NN-name-{phone,projector}.png` (390x
 - C-9 helper view (P1) not built.
 
 ## Independent review findings and fixes
+**CHANGE 01 review (Dec 13): no blockers.** Fixed: `var(--line)` fills on Leo and Jo changed to cream (docs/03 §5); 1.4 px detail strokes raised to 2 px in the avatars and both art pieces; flower text in docs/02, docs/03 and tickets/S3 updated; the Avatar key check uses `Object.hasOwn`; the film spec fails early without ffmpeg; e2e with `E2E_PORT` builds into a separate folder so it cannot break a server running from `.next`. Kept: the film copy to `../Film/screen recordings/`, which Arnav asked for. Also found by me: the first film recording used a 2x video size and put the page in one quarter of the frame. It is now recorded at native 390x844.
+
 A fresh subagent with only the WORKFLOW §5.7 prompt reviewed the build. Its findings and what was done:
 1. `npm run e2e` failed offline because it ran against the dev server (dev compiles routes on request, so nothing is prefetched). **Fixed:** `playwright.config.ts` now builds and serves production by default (`E2E_DEV=1` for the dev server). It then passed twice in a row.
 2. `docs/CHANGE_01_STOOL.md` not applied. **Not applied on purpose**, see the open question in the Final summary.

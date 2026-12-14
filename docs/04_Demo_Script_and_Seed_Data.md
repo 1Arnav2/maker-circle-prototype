@@ -1,98 +1,98 @@
 # 04 · Demo script and seed data
 
-All people are fictional. Maya's build is based on interview MP-10 (desk flower, servo twitch, lost working setup). Copy all text exactly.
+All people are fictional. Maya builds her first piece of furniture, a small wooden stool (CHANGE 01, Dec 13). The irreversible steps are the cuts and the glue-up; the stuck moment is a wobble. Copy all text exactly.
 
 ## 1. The 60-second story (what the presenter says)
-> "This is Maya. She wants to build a desk flower that opens and lights up when she takes a break.
-> She describes it once. The Idea Visualizer checks it against the parts she has and gives her a version she can finish tonight.
-> At the bench, Nudgy stays quiet until a step she can't undo. It remembers what worked.
-> When she's truly stuck, one tap brings the problem to Thursday's Maker Circle, already explained, and matches her to Sam, who has asks left tonight.
-> She finishes, and the app asks if she'll help someone next week. That's the loop."
+> "This is Maya. She's building her first stool.
+> She describes it once, and the Idea Visualizer checks it against the wood and tools she has, and gives her a version she can finish this weekend.
+> At the bench, Nudgy stays quiet until a cut she can't undo. It remembers what worked.
+> When the stool wobbles and she's stuck, one tap brings it to Thursday's Maker Circle, already explained, and matches her to Sam, who has asks left tonight.
+> She finishes, and the app asks if she'll help someone next week."
 
 ## 2. Click path (Playwright follows this exactly)
 | # | Screen | Action | Expect on screen |
 |---|---|---|---|
-| 1 | Start | Tap "Use demo project" | Text box filled, parts photo thumbnail, "Some experience" selected |
+| 1 | Start | Tap "Use demo project" | Stool text, parts art, "Some experience" selected |
 | 2 | Start | Tap "CHECK IF I CAN BUILD IT" | Scope screen, "Checking your parts..." for 1.2 s |
 | 3 | Scope | (wait) | Verdict "BUILDABLE WITH CHANGES" in red card |
-| 4 | Scope | Tap option "ONE-PETAL TEST" | Option outlined red, START BUILDING enabled |
-| 5 | Scope | Tap "START BUILDING" | Build screen, 5 steps, steps 3 and 4 show lamp icon |
+| 4 | Scope | Tap option "SIMPLE STOOL" | Option outlined red, START BUILDING enabled |
+| 5 | Scope | Tap "START BUILDING" | Build screen, 5 steps, steps 2 and 4 show lamp icon |
 | 6 | Build | Step 1 Start, then Done | Step 1 checked |
-| 7 | Build | Step 2 Start, then Done, then "Save checkpoint" | "Checkpoint saved", "Show me the last thing that worked" appears |
-| 8 | Build | Step 3 Start | Nudgy sheet: "This one's hard to undo. Want a quick check first?" |
-| 9 | Build | Tap "Yes, check" | Hint text for step 3 shown |
-| 10 | Build | Close, step 3 Done, step 4 Start | Nudgy risky check again; tap "I've got it" |
-| 11 | Build | Tap "Show me the last thing that worked", then close | Checkpoint sheet with photo + "Servo moves. Lights off." |
+| 7 | Build | Step 2 Start | Nudgy sheet: "This one's hard to undo. Want a quick check first?" |
+| 8 | Build | Tap "Yes, check" | Hint: "Measure twice before the first cut." |
+| 9 | Build | Close, step 2 Done; step 3 Start, Done, "Save checkpoint" | "Checkpoint saved"; "Show me the last thing that worked" appears |
+| 10 | Build | Step 4 Start | Nudgy risky check again; tap "I've got it" |
+| 11 | Build | Tap "Show me the last thing that worked", then close | Checkpoint sheet with photo + "Dry fit stands level." |
 | 12 | Build | Step 4 "I'm stuck" | Nudgy: "This might need a second pair of eyes. Bring it to Thursday's circle?" |
 | 13 | Build | Tap "Bring to circle" | Circle screen, Maya's card first in NEED EYES, "Yours" tag |
-| 14 | Circle | (look) | "Suggested: Sam · electronics, servos" on Maya's card; Leo shows "Full tonight" |
+| 14 | Circle | (look) | "Suggested: Sam · woodworking, furniture" on Maya's card; Leo shows "Full tonight" |
 | 15 | Circle | Tap "Ask Sam" | Card animates to Matched, "Sam is on it", Sam shows "1 ask left tonight" |
 | 16 | Circle | Tap "Mark unblocked" | Card moves to UNBLOCKED with fix line; FINISH MY BUILD appears |
 | 17 | Circle | Tap "FINISH MY BUILD" | Finish screen, FIRST FINISH badge, recap |
-| 18 | Finish | Tap "Count me in" | "You're on next week's helper list" |
+| 18 | Finish | Tap "Count me in" | "You're on next week's helper list." |
 
 Target time live: 60 to 75 seconds.
 
 ## 3. Seed: Start
-- **Idea text:** `A desk flower that opens and lights up when I take a break from work.`
-- **Parts photo:** art key `parts-maya`, rendered by `PartsArt` (servo, LED strip, Arduino Nano, cardstock petals, jumper wires, USB cable)
+- **Idea text:** `A small wooden stool for my reading corner.`
+- **Parts photo:** art key `parts-maya`, rendered by `PartsArt` (pine board, hand saw, drill, wood glue bottle, a few screws, sandpaper)
 - **Skill:** `some`
 
 ## 4. Seed: cached Scope result (`src/data/scope.cached.json`)
 ```json
 {
   "verdict": "buildable_with_changes",
-  "reason": "You have the core parts. The servo and lights need their own power to run together.",
+  "reason": "You have the wood and tools. Angled legs are hard with a hand saw, so start with straight legs.",
   "options": [
     {
       "id": "mini",
-      "name": "ONE-PETAL TEST",
-      "time": "Tonight · about 2 hrs",
-      "summary": "One petal that opens and one light that turns on.",
+      "name": "SIMPLE STOOL",
+      "time": "This weekend · about 4 hrs",
+      "summary": "A square seat with four straight legs.",
       "steps": [
-        { "id": "s1", "title": "Get the servo moving with a test sketch", "risky": false, "tags": ["code", "servos"],
-          "help": { "hint": "Start with the example sweep sketch.", "explain": "The sweep example proves the servo and wiring work before you add anything else.", "show": "Open File, Examples, Servo, Sweep. Set the pin to 9 and upload." } },
-        { "id": "s2", "title": "Attach one petal and test the motion", "risky": false, "tags": ["servos"],
-          "help": { "hint": "Tape it first, glue later.", "explain": "Taping lets you adjust the angle before anything is permanent.", "show": "Tape the petal to the servo horn at 0 degrees, run the sweep, and adjust until it opens fully." } },
-        { "id": "s3", "title": "Glue the petal hinge", "risky": true, "tags": ["finishing"],
-          "help": { "hint": "Check the open and closed position before the glue sets.", "explain": "Once glued, the hinge angle is fixed, so test both ends of the motion first.", "show": "Run the sweep once more with the petal taped. Mark both positions in pencil, then glue at the marks." } },
-        { "id": "s4", "title": "Wire the lights to power with the servo", "risky": true, "tags": ["electronics", "servos"],
-          "help": { "hint": "Does the servo share power with the lights?", "explain": "When the servo and lights draw from one USB supply, the voltage dips and the servo twitches.", "show": "Give the servo its own 5V supply and connect the grounds together. Keep the signal wire on pin 9." },
-          "stuckQuestion": "Servo twitches as soon as the lights turn on.",
-          "tried": "Changed the code twice, lighter petal, different delay." },
-        { "id": "s5", "title": "Trigger it when you step away", "risky": false, "tags": ["code"],
-          "help": { "hint": "Start with a simple timer before a sensor.", "explain": "A timer proves the open and light sequence works before you add detection.", "show": "Open the petal and turn on the light after 25 minutes of no button press." } }
+        { "id": "s1", "title": "Measure and mark the seat and four legs", "risky": false, "tags": ["woodworking"],
+          "help": { "hint": "Mark all four legs from the same end.", "explain": "Measuring every leg from one reference edge keeps them the same length.", "show": "Clamp the board, measure 45 cm from the squared end four times, and mark each line with a square." } },
+        { "id": "s2", "title": "Cut the four legs", "risky": true, "tags": ["woodworking"],
+          "help": { "hint": "Measure twice before the first cut.", "explain": "A cut can't be undone, so checking the marks now saves the board.", "show": "Re-measure each mark, clamp the board, and saw on the waste side of the line." } },
+        { "id": "s3", "title": "Dry-fit the legs to the seat with clamps", "risky": false, "tags": ["woodworking"],
+          "help": { "hint": "Test it before any glue.", "explain": "A dry fit shows a short or long leg while you can still fix it.", "show": "Clamp all four legs to the seat, set it on a flat surface, and press each corner." } },
+        { "id": "s4", "title": "Glue and screw the legs to the seat", "risky": true, "tags": ["woodworking", "furniture"],
+          "help": { "hint": "Is it still level on a flat surface?", "explain": "Once the glue sets, a wobble is locked in, so check level one last time.", "show": "Set the clamped stool on a flat bench, check all four corners, then glue and screw one leg at a time." },
+          "stuckQuestion": "Stool wobbles. One leg sits higher than the others.",
+          "tried": "Re-measured every leg, sanded the long one, still rocks." },
+        { "id": "s5", "title": "Sand and finish", "risky": false, "tags": ["finishing"],
+          "help": { "hint": "Go with the grain.", "explain": "Sanding along the grain avoids scratches that show through the finish.", "show": "Sand with 120 then 220 grit along the grain, wipe the dust, and apply one coat of oil." } }
       ]
     },
     {
       "id": "full",
-      "name": "FULL FLOWER",
+      "name": "ANGLED-LEG STOOL",
       "time": "2 weekends",
-      "summary": "Five petals, an LED ring, and a sensor that knows you left.",
+      "summary": "Splayed legs and a rounded seat.",
       "steps": [
-        { "id": "f1", "title": "Build the one-petal test first", "risky": false, "tags": ["servos"],
-          "help": { "hint": "Prove one petal before five.", "explain": "Everything in the full flower repeats the one-petal setup.", "show": "Follow the one-petal steps, then return here." } },
-        { "id": "f2", "title": "Design a five-petal hinge ring", "risky": false, "tags": ["3d printing"],
-          "help": { "hint": "Print a small fit test first.", "explain": "Parts vary by about a millimeter, so a fit test saves a full print.", "show": "Print one hinge segment, check the fit on the servo horn, then print the ring." } },
-        { "id": "f3", "title": "Cut and glue all five petals", "risky": true, "tags": ["finishing"],
-          "help": { "hint": "Cut one, test, then cut four.", "explain": "One tested petal becomes the template for the rest.", "show": "Trace the tested petal four times, cut, and glue at the marked angle." } },
-        { "id": "f4", "title": "Wire the LED ring and servo on separate power", "risky": true, "tags": ["electronics", "servos"],
-          "help": { "hint": "Two loads, two supplies, one shared ground.", "explain": "Separate supplies stop the servo from twitching when the ring draws current.", "show": "Use a 5V 2A supply for the servo, USB for the board and ring, and join the grounds." } },
-        { "id": "f5", "title": "Add a presence sensor", "risky": false, "tags": ["electronics", "code"],
-          "help": { "hint": "Test the sensor alone first.", "explain": "Reading the sensor on its own shows its range before it controls the flower.", "show": "Wire the sensor to pin 2 and print its value every second." } }
+        { "id": "f1", "title": "Build the simple stool first", "risky": false, "tags": ["woodworking"],
+          "help": { "hint": "Straight legs before angled ones.", "explain": "The simple stool teaches every joint the angled one uses.", "show": "Follow the simple stool steps, then return here." } },
+        { "id": "f2", "title": "Make an angle guide for the saw", "risky": false, "tags": ["woodworking"],
+          "help": { "hint": "Test the angle on scrap first.", "explain": "A guide keeps all four angled cuts identical.", "show": "Cut a 10 degree wedge from scrap and clamp it beside your saw line." } },
+        { "id": "f3", "title": "Cut the four angled legs", "risky": true, "tags": ["woodworking"],
+          "help": { "hint": "Cut one, test, then cut three.", "explain": "One tested leg becomes the template for the rest.", "show": "Cut one leg with the guide, check it against the seat, then cut the other three." } },
+        { "id": "f4", "title": "Drill angled holes and glue the legs", "risky": true, "tags": ["woodworking", "furniture"],
+          "help": { "hint": "Drill a test hole in scrap.", "explain": "An angled hole drilled wrong can't be moved.", "show": "Drill at 10 degrees in scrap, test the fit, then drill the seat." } },
+        { "id": "f5", "title": "Round the seat and finish", "risky": false, "tags": ["finishing"],
+          "help": { "hint": "Mark the curve with a plate.", "explain": "Tracing a plate gives an even curve without tools.", "show": "Trace a plate on each corner, sand to the line, then oil." } }
       ]
     }
   ],
-  "partsHave": ["Servo", "LED strip", "Arduino Nano", "Cardstock petals", "Jumper wires", "USB cable"],
-  "partsNeed": ["5V power supply for the servo", "Hinge pins"],
-  "riskySteps": ["Glue the petal hinge", "Wire the lights to power with the servo"],
-  "firstStep": "Get the servo moving with a test sketch, before anything is glued."
+  "partsHave": ["Pine board", "Hand saw", "Drill", "Wood glue", "Screws", "Sandpaper"],
+  "partsNeed": ["Two clamps", "A carpenter's square"],
+  "riskySteps": ["Cut the four legs", "Glue and screw the legs to the seat"],
+  "firstStep": "Measure and mark all four legs from the same end, before any cut."
 }
 ```
 
-## 5. Seed: checkpoint (demo prefill for step 2)
-- Note: `Servo moves. Lights off.`
-- Photo: art key `checkpoint-s2`, rendered by `CheckpointArt`
+## 5. Seed: checkpoint (demo prefill, saved after step 3)
+- Note: `Dry fit stands level.`
+- Photo: art key `checkpoint-s3`, rendered by `CheckpointArt` (square seat, four legs clamped on, standing level)
 
 ## 6. Seed: Circle night
 - Title: `THURSDAY MAKER CIRCLE`
@@ -102,24 +102,24 @@ Target time live: 60 to 75 seconds.
 **Helpers**
 | id | Name | Skills | Asks left |
 |---|---|---|---|
-| h-sam | Sam | electronics, servos, code | 2 |
-| h-priya | Priya | woodworking, finishing | 3 |
-| h-leo | Leo | 3d printing, servos | 0 (Full tonight) |
+| h-sam | Sam | woodworking, furniture, tools | 2 |
+| h-priya | Priya | electronics, soldering | 3 |
+| h-leo | Leo | 3d printing, woodworking | 0 (Full tonight) |
 | h-dana | Dana | sewing, textiles | 2 |
 
-Expected suggestion for Maya's post (tags `electronics, servos`): Sam (overlap 2) beats Leo (overlap 1, and full).
+Expected suggestion for Maya's post (tags `woodworking, furniture`): Sam (overlap 2) beats Leo (overlap 1, and full).
 
 **Other posts already on the board**
 | Status | Owner | Title | Tags |
 |---|---|---|---|
-| need_eyes | Jo | `Wood glue joint keeps splitting on my shelf.` | woodworking |
-| heads_down | Ravi | `Sanding the guitar body. Just here to work.` | finishing |
+| need_eyes | Jo | `Desk light strip flickers after soldering.` | electronics |
+| heads_down | Ravi | `Sanding a guitar body. Just here to work.` | finishing |
 | unblocked | Kim | `Tote bag strap fixed. Box stitch, not straight.` (fix shown) | sewing |
 
-**Fix text for Maya (on Mark unblocked):** `Sam: gave the servo its own 5V supply and joined the grounds. No more twitch.`
+**Fix text for Maya (on Mark unblocked):** `Sam: set it on a flat bench, found the high leg, trimmed 2 mm. Solid now.`
 
 ## 7. Seed: Finish
 - Badge: `FIRST FINISH`
-- Recap lines (built from the record): `Scoped · ONE-PETAL TEST` → `Checkpoints · 1 saved` → `Helped by · Sam at Thursday's circle` → `Finished · <today's date>`
+- Recap lines (built from the record): `Scoped · SIMPLE STOOL` → `Checkpoints · 1 saved` → `Helped by · Sam at Thursday's circle` → `Finished · <today's date>`
 - Volunteer prompt: `Want to help someone next Thursday?` · Buttons: `Count me in` / `Maybe later` · Confirmation: `You're on next week's helper list.`
 - Closing line: `MAKING ALONE STALLS. MAKING TOGETHER FINISHES.`

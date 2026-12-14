@@ -12,9 +12,9 @@ function circleWith(): CircleNight {
 
 describe("board", () => {
   it("creates a post from the stuck step and the last working checkpoint", () => {
-    const project = { ...initialProject(), checkpoints: [cp({ photo: "checkpoint-s2" })] };
-    const p = createPostFromProject(project, step({ id: "s4", tags: ["electronics", "servos"], stuckQuestion: "Q?", tried: "T." }), NOW);
-    expect(p).toMatchObject({ owner: "maya", title: "Q?", tried: "T.", tags: ["electronics", "servos"], photo: "checkpoint-s2", status: "need_eyes" });
+    const project = { ...initialProject(), checkpoints: [cp({ photo: "checkpoint-s3" })] };
+    const p = createPostFromProject(project, step({ id: "s4", tags: ["woodworking", "furniture"], stuckQuestion: "Q?", tried: "T." }), NOW);
+    expect(p).toMatchObject({ owner: "maya", title: "Q?", tried: "T.", tags: ["woodworking", "furniture"], photo: "checkpoint-s3", status: "need_eyes" });
   });
   it("falls back when the step has no seed question", () => {
     const p = createPostFromProject(initialProject(), step({ title: "Glue it" }), NOW);

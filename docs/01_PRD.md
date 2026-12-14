@@ -20,7 +20,7 @@ The final presentation is graded on a vibe-coded killer-feature prototype (rubri
 Killer feature: **the Stuck-Step Board**, where a stuck step arrives with its full build context and is matched to a helper who has a limit on how much they're asked.
 
 ## 4. Users
-- **Primary (demo persona): Maya**, a hobbyist with some electronics experience, building a light-up desk flower (based on MP-10). Uses the app on her phone at the bench.
+- **Primary (demo persona): Maya**, a hobbyist building her first piece of furniture, a small wooden stool. Uses the app on her phone at the bench.
 - **Secondary: Sam**, an experienced maker who comes to the circle mainly to help (based on Sofia). Appears as a helper card; no separate helper app in P0.
 - **Audience:** classmates and professors watching on a projector. They must understand each screen in about 10 seconds without narration.
 
@@ -79,7 +79,7 @@ Priority: **P0** = must ship for the demo. **P1** = only if P0 is done and verif
 - **C-2 (P0)** Three columns (or stacked sections on phone): NEED EYES · HEADS DOWN · UNBLOCKED. Seed cards from other makers populate each.
 - **C-3 (P0)** Maya's post appears first in NEED EYES with a red "Yours" tag, showing the question, checkpoint thumbnail, and "Tried: ..." line.
 - **C-4 (P0)** Helpers strip: "TONIGHT'S HELPERS". Each card: name, skills as pill tags, and "N asks left tonight". A helper with 0 asks is shown grayed as "Full tonight" and cannot be chosen.
-- **C-5 (P0)** Suggested match: Maya's card shows "Suggested: Sam · electronics, servos" in red, chosen by skill overlap with the post's tags and available capacity.
+- **C-5 (P0)** Suggested match: Maya's card shows "Suggested: Sam · woodworking, furniture" in red, chosen by skill overlap with the post's tags and available capacity.
 - **C-6 (P0)** "Ask Sam" moves the card to a MATCHED state (stays at the top of NEED EYES with a red outline and "Sam is on it"), and decrements Sam's asks by 1.
 - **C-7 (P0)** "Mark unblocked" on a matched card moves it to UNBLOCKED and adds a "What fixed it" line (seed text in demo).
 - **C-8 (P0)** Once Maya's card is unblocked, primary button "FINISH MY BUILD" goes to Finish.

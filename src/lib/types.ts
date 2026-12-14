@@ -11,7 +11,7 @@ export interface StepSeed {
   title: string;
   risky: boolean;
   help: Record<HelpLevel, string>;
-  /** skills a helper would need, e.g. ['electronics','servos'] */
+  /** skills a helper would need, e.g. ['woodworking','furniture'] */
   tags: string[];
   /** demo seed: the one question posted if this step gets stuck */
   stuckQuestion?: string;
@@ -47,7 +47,7 @@ export interface Checkpoint {
   id: string;
   stepId: string;
   note: string;
-  /** an art key ('checkpoint-s2') rendered by an SVG component, or a data URL */
+  /** an art key ('checkpoint-s3') rendered by an SVG component, or a data URL */
   photo: string;
   works: boolean;
   at: string;

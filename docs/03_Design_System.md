@@ -53,7 +53,7 @@ Load both with `next/font/google` (Bungee weight 400; Space Mono 400 and 700). N
 ## 5. Illustration style
 - Line art in `--red` on `--bg`, same as the deck's interviewee avatars and the demo-film strip on slide 14.
 - Stroke 2 px, rounded caps, no fills except cream.
-- Needed assets, **drawn by Claude Code as inline SVG components** in `src/components/art/` (no external images, no AI image generation): Maya avatar, 4 helper avatars (Sam, Priya, Leo, Dana), 3 other-maker avatars (Jo, Ravi, Kim), parts illustration (servo, LED strip, small board, petals, wires), checkpoint illustration (one petal on a servo, light off), "First finish" badge (a ribbon or seal with the text in Bungee).
+- Needed assets, **drawn by Claude Code as inline SVG components** in `src/components/art/` (no external images, no AI image generation): Maya avatar, 4 helper avatars (Sam, Priya, Leo, Dana), 3 other-maker avatars (Jo, Ravi, Kim), parts illustration (pine board, hand saw, drill, wood glue bottle, screws, sandpaper), checkpoint illustration (dry-fit stool, legs clamped, standing level), "First finish" badge (a ribbon or seal with the text in Bungee).
 - Avatar style: simple head-and-shoulders, 2 px red stroke, cream fill, distinct by hair shape and one accessory each (glasses, beanie, headband, earring). Faces: dots for eyes, one curved line for a smile. Keep each SVG under 40 lines.
 - The film team may later swap in avatars exported from the film's character sheet. Keep every avatar behind one `<Avatar name="sam" />` component so a swap touches one file.
 

@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test e2e/demo.spec.ts e2e/globals.spec.ts",
-    "record": "playwright test e2e/record.spec.ts --project phone"
+    "record": "playwright test e2e/record.spec.ts --project phone",
+    "film": "playwright test e2e/film.spec.ts --project phone"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.120",
