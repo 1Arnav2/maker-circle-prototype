@@ -102,7 +102,7 @@ test.describe("global P0 checks", () => {
 
   test("B-8 Ask Nudgy shows help at the chosen level for the current step", async ({ page }) => {
     await toBuild(page);
-    await page.getByRole("button", { name: "SHOW ME" }).click();
+    await page.getByRole("button", { name: "SHOW ME", exact: true }).click();
     await page.getByRole("button", { name: "Ask Nudgy" }).click();
     await expect(page.getByTestId("help-text")).toHaveText("Clamp the board, measure 45 cm from the squared end four times, and mark each line with a square.");
   });
@@ -188,7 +188,7 @@ test.describe("phone widths", () => {
       await expect(page).toHaveURL(/\/circle$/);
       await expectNoSideScroll(page, "circle");
       const mine = page.getByTestId("post-p-maya");
-      await mine.getByRole("button", { name: /^Ask / }).click();
+      await mine.getByRole("button", { name: "Ask Sam", exact: true }).click();
       await mine.getByRole("button", { name: "Mark unblocked" }).click();
       const finish = page.getByRole("button", { name: "FINISH MY BUILD" });
       await expect(finish).toBeInViewport();
