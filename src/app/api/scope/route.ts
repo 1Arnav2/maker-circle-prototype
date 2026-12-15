@@ -3,6 +3,7 @@ import { anthropic } from "@ai-sdk/anthropic";
 import { google } from "@ai-sdk/google";
 import { z } from "zod";
 import { CACHED_SCOPE } from "@/data/seed";
+import { MAP_PACK } from "@/data/projects/map";
 import { parseScope, ScopeResultSchema } from "@/lib/schema";
 import { SCOPE_SYSTEM, scopePrompt, stripEmDashes, isLiveScope } from "@/lib/scopePrompt";
 
@@ -33,7 +34,7 @@ export async function POST(req: Request) {
       model,
       schema: ScopeResultSchema,
       system: SCOPE_SYSTEM,
-      prompt: scopePrompt(body.data.idea, body.data.skill, Boolean(body.data.partsPhoto)),
+      prompt: scopePrompt(body.data.idea, body.data.skill, Boolean(body.data.partsPhoto), MAP_PACK.shelf.map((y) => y.id)),
       abortSignal: AbortSignal.timeout(12_000),
     });
     const scope = parseScope(stripEmDashes(object));
