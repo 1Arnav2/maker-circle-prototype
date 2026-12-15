@@ -33,6 +33,9 @@ export default function CirclePage() {
   // The two kinds of match, explained with tonight's seed board so the labels stay put as parts move.
   const seed = pack.circle();
   const examples = matchExamples(seed.parts, seed.helpers, concept?.style);
+  const intro = project.intro?.state === "accepted" ? project.intro : undefined;
+  const introPart = intro && project.steps.find((s) => s.id === intro.stepId)?.partId;
+  const introName = intro && circle.helpers.find((h) => h.id === intro.helperId)?.name;
 
   return (
     <Screen
@@ -77,6 +80,7 @@ export default function CirclePage() {
                   part={p}
                   helpers={circle.helpers}
                   style={concept?.style}
+                  introNote={p.id === introPart && introName ? `Introduced by Nudgy · ${introName} said yes` : undefined}
                   onAsk={(h) => a.askForPart(p.id, h)}
                   onMyself={() => a.takePartMyself(p.id)}
                   onDone={() => a.markPartDone(p.id)}

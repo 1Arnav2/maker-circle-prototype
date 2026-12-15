@@ -13,13 +13,15 @@ interface Props {
   part: BoardPart;
   helpers: Helper[];
   style?: string;
+  /** "Introduced by Nudgy · Leo said yes" on the part Nudgy found a person for */
+  introNote?: string;
   onAsk: (helperId: string) => void;
   onMyself: () => void;
   onDone: () => void;
 }
 
 /** One standard part of the big project: open (ask someone), in progress (mark done) or done. */
-export function PartCard({ part, helpers, style, onAsk, onMyself, onDone }: Props) {
+export function PartCard({ part, helpers, style, introNote, onAsk, onMyself, onDone }: Props) {
   const [others, setOthers] = useState(false);
   const pick = part.status === "open" ? pickForPart(part, helpers, style) : null;
   const rest = pick ? otherHelpers(helpers, pick.helper.id) : [];
@@ -39,6 +41,7 @@ export function PartCard({ part, helpers, style, onAsk, onMyself, onDone }: Prop
       </div>
       {part.sharedNote && part.status !== "done" && <p className="text-[12px] leading-[1.4] text-ink-muted" data-testid="shared-note">{part.sharedNote}</p>}
 
+      {introNote && part.status === "open" && <p className="text-[12px] leading-[1.4]" data-testid="intro-note">{introNote}</p>}
       {part.status === "open" && pick && (
         <>
           <p className="text-[12px] text-red" data-testid="suggestion">{suggestionLine(pick)}</p>

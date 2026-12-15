@@ -54,7 +54,9 @@ const FRONT: Record<string, React.ReactNode> = {
   ),
   jo: (
     <>
-      <path d="M15 18c-2-2-1-5 1-5c0-3 3-4 5-3c1-2 5-2 6 0c2-1 5 0 5 3c2 0 3 3 1 5" {...F} />
+      <path d="M15 19c0-6 4-10 9-10s9 4 9 10c-2-3-5-5-9-5s-7 2-9 5z" {...F} />
+      <circle cx="24" cy="8" r="3.2" {...F} />
+      <path d="M18.5 12.5c2-1 4-1.4 5.5-1.4M29.5 12.5c-2-1-4-1.4-5.5-1.4" {...THIN} />
       {glasses}
     </>
   ),
@@ -64,11 +66,16 @@ const FRONT: Record<string, React.ReactNode> = {
 
 /** Drawn over the body: shirts, headphones. */
 const BODY: Record<string, React.ReactNode> = {
+  // apron bib and straps over the sweater, watch on the left wrist side
+  maya: <path d="M19 33.5l1.5 10.5M29 33.5l-1.5 10.5M20.3 40h7.4" {...THIN} />,
+  // open cardigan with buttons
+  jo: <path d="M20 32.8l4 7 4-7M24 39.8V44M22 42h.01M26 42h.01" {...THIN} />,
   // overshirt with a few vertical stripes
   sam: <path d="M20 32.5l4 5 4-5M24 37.5V44M16 37v7M19.5 36v8M28.5 36v8M32 37v7" {...THIN} />,
   // headphones around the neck
   leo: (
     <>
+      <path d="M17 33c-1-3 0-5 2-6M31 33c1-3 0-5-2-6" {...THIN} />
       <path d="M15.5 31c2 5 15 5 17 0" {...S} />
       <rect x="12" y="28.5" width="5" height="6.5" rx="2" {...F} />
       <rect x="31" y="28.5" width="5" height="6.5" rx="2" {...F} />
