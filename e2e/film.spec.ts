@@ -2,7 +2,8 @@ import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync, rmSync } from "node:fs";
 import { expect, test, type Locator } from "@playwright/test";
 
-// Three clips for the film: app content only (no phone frame, no demo footer), 1200 ms between actions.
+// Three clips for the film (CHANGE 02): the Visualizer concepts, Nudgy's intro to Leo, the talking map.
+// App content only (no phone frame, no demo footer), 1200 ms between actions.
 // One paced run is recorded, then each clip is cut out of it with ffmpeg at the marked times.
 const STEP = 1200;
 const FILM_DIRS = ["artifacts/film", "../Film/screen recordings"];
@@ -36,76 +37,82 @@ test("record the film clips to artifacts/film", async ({ page }, info) => {
 
   await page.goto("/?reset=1");
   await page.waitForLoadState("networkidle");
-  await fast(page.getByRole("button", { name: "Use demo project" }));
+  await fast(page.getByRole("button", { name: "Take this on" }));
   await page.waitForTimeout(300);
 
-  // Clip 1 · Scope: verdict appears, tap SIMPLE STOOL, show the parts and risky steps.
+  // Clip 1 · Idea Visualizer: three knitted maps pop in, pick PATCHWORK, tweak a chip, the missing piece.
   const screen = page.locator("#screen");
-  await page.getByRole("button", { name: "CHECK IF I CAN BUILD IT" }).click();
-  await expect(page).toHaveURL(/\/scope$/);
+  await page.getByRole("button", { name: "SHOW ME WHAT I COULD MAKE" }).click();
+  await expect(page).toHaveURL(/\/visualize$/);
   mark();
-  await expect(page.getByTestId("verdict-card")).toContainText("BUILDABLE WITH CHANGES", { timeout: 5000 });
+  await expect(page.locator("[role=radio]")).toHaveCount(3, { timeout: 5000 });
   await beat();
-  await tap(page.getByTestId("option-mini"));
-  // Parts first, then the risky steps at the bottom.
-  await screen.evaluate((el) => el.scrollTo({ top: Math.min(140, el.scrollHeight), behavior: "smooth" }));
+  await tap(page.getByTestId("concept-patchwork"));
+  await screen.evaluate((el) => el.scrollTo({ top: 260, behavior: "smooth" }));
   await beat();
-  await screen.evaluate((el) => el.scrollTo({ top: el.scrollHeight, behavior: "smooth" }));
+  await tap(page.getByTestId("tweak-accent").getByRole("button", { name: "Rust", exact: true }));
+  await tap(page.getByTestId("tweak-blocks").getByRole("button", { name: "48", exact: true }));
+  await page.getByTestId("missing-piece").evaluate((el) => el.scrollIntoView({ behavior: "smooth", block: "center" }));
   await beat();
   await beat();
-  cut("film_scope");
+  cut("film_visualizer");
 
-  // Get to step 4 quickly: step 2 risky check, checkpoint after step 3.
-  await fast(page.getByRole("button", { name: "START BUILDING" }));
+  // Get to step 4 quickly.
+  await fast(page.getByRole("button", { name: "BUILD WITH NUDGY" }));
   await expect(page).toHaveURL(/\/build$/);
   const nudgy = page.getByTestId("nudgy");
   const stepBtn = (id: string, name: string) => page.getByTestId(`step-${id}`).getByRole("button", { name, exact: true });
-  await fast(stepBtn("s1", "Start"));
-  await fast(stepBtn("s1", "Done"));
-  await fast(stepBtn("s2", "Start"));
+  for (const id of ["m1", "m2"]) {
+    await fast(stepBtn(id, "Start"));
+    await fast(stepBtn(id, "Done"));
+    await fast(stepBtn(id, "Save checkpoint"));
+  }
+  await fast(stepBtn("m3", "Start"));
   await fast(nudgy.getByRole("button", { name: "I've got it" }));
   await expect(nudgy).toHaveCount(0);
-  await fast(stepBtn("s2", "Done"));
-  await fast(stepBtn("s3", "Start"));
-  await fast(stepBtn("s3", "Done"));
-  await fast(stepBtn("s3", "Save checkpoint"));
-  await fast(stepBtn("s4", "Start"));
+  await fast(stepBtn("m3", "Done"));
+  await fast(stepBtn("m4", "Start"));
   await fast(nudgy.getByRole("button", { name: "I've got it" }));
   await expect(nudgy).toHaveCount(0);
-  await screen.evaluate((el) => el.scrollTo(0, 0));
+  await page.getByTestId("step-m4").scrollIntoViewIfNeeded();
   await page.waitForTimeout(600);
 
-  // Clip 2 · Build: Show me the last thing that worked, hold the checkpoint sheet 2 s.
+  // Clip 2 · Nudgy: stuck on step 4, one hint, then the intro to Leo.
   mark();
   await beat();
-  await tap(page.getByRole("button", { name: "Show me the last thing that worked" }));
-  const cpSheet = page.getByTestId("checkpoint-sheet");
-  await expect(cpSheet).toContainText("Dry fit stands level.");
-  await page.waitForTimeout(2000);
-  cut("film_last_worked");
-  await fast(cpSheet.getByRole("button", { name: "Close", exact: true }));
-  await expect(cpSheet).toHaveCount(0);
+  await tap(stepBtn("m4", "I'm stuck"));
+  await beat();
+  await tap(nudgy.getByRole("button", { name: "Introduce us" }));
+  await expect(nudgy.getByTestId("intro-yes")).toBeVisible({ timeout: 4000 });
+  await beat();
+  await beat();
+  cut("film_nudgy_intro");
 
-  // To the circle.
-  await fast(stepBtn("s4", "I'm stuck"));
-  await fast(nudgy.getByRole("button", { name: "Bring to circle" }));
+  // Through the Circle quickly.
+  await fast(nudgy.getByRole("button", { name: "Bring it to the Circle" }));
   await expect(page).toHaveURL(/\/circle$/);
-  const mine = page.getByTestId("post-p-maya");
-  await expect(mine.getByTestId("suggestion")).toHaveText("Suggested: Sam · woodworking, furniture");
+  const open = page.getByTestId("col-open").locator("article");
+  while (await open.count()) {
+    const card = open.first();
+    const id = (await card.getAttribute("data-testid"))!;
+    await fast(card.getByRole("button", { name: /^Ask (?!someone)/ }).first());
+    await fast(page.getByTestId(id).getByRole("button", { name: "Mark done" }));
+  }
+  await fast(page.getByRole("button", { name: "UNVEIL AT THE LIBRARY" }));
+  await expect(page).toHaveURL(/\/finish$/);
   await page.waitForTimeout(800);
 
-  // Clip 3 · Circle: Suggested Sam, Ask Sam, matched, Mark unblocked.
+  // Clip 3 · The map talks: tap the bodega, then the library.
   mark();
   await beat();
-  await tap(mine.getByRole("button", { name: "Ask Sam" }));
-  await expect(mine).toContainText("Sam is on it");
-  await beat();
-  await tap(mine.getByRole("button", { name: "Mark unblocked" }));
-  await expect(page.getByTestId("col-unblocked").getByTestId("post-p-maya")).toBeVisible();
-  await page.getByTestId("col-unblocked").getByTestId("post-p-maya").scrollIntoViewIfNeeded();
+  await tap(page.getByTestId("block-bodega"));
+  await expect(page.getByTestId("story-caption")).toContainText("bodega");
   await beat();
   await beat();
-  cut("film_circle");
+  await tap(page.getByTestId("block-library"));
+  await beat();
+  await beat();
+  cut("film_talking_map");
 
   const video = page.video();
   await page.close();
