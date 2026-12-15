@@ -4,31 +4,40 @@ import { useRouter } from "next/navigation";
 import { History, LampDesk } from "lucide-react";
 import { Screen, ScreenTitle } from "@/components/Screen";
 import { Eyebrow } from "@/components/Eyebrow";
+import { BackLink } from "@/components/BackLink";
 import { useScreen } from "@/components/useScreen";
 import { Button } from "@/components/ui/button";
 import { HelpLevelToggle } from "@/components/HelpLevelToggle";
 import { StepItem } from "@/components/StepItem";
 import { NudgyCard } from "@/components/NudgyCard";
 import { CheckpointSheet } from "@/components/CheckpointSheet";
-import { lastWorking } from "@/lib/nudgy";
+import { lastWorking, skillFitIntro } from "@/lib/nudgy";
 import { currentStep } from "@/lib/steps";
 import { allStepsDone } from "@/lib/stage";
+import { buildTitle } from "@/lib/visualize";
 import { Card, CardTitle } from "@/components/ui/card";
-import { useDemoStore } from "@/store/useDemoStore";
+import { useDemoStore, usePack } from "@/store/useDemoStore";
 
 export default function BuildPage() {
   const ready = useScreen("/build");
   const router = useRouter();
+  const pack = usePack();
   const project = useDemoStore((s) => s.project);
+  const helpers = useDemoStore((s) => s.circle.helpers);
   const ui = useDemoStore((s) => s.ui);
   const a = useDemoStore.getState();
   if (!ready) return null;
 
-  const option = project.scope?.options.find((o) => o.id === project.optionId);
+  const concept = project.scope?.concepts?.find((c) => c.id === project.conceptId);
   const last = lastWorking(project.checkpoints);
   const now = currentStep(project.steps);
   const nudgyStep = ui.nudgy && project.steps.find((s) => s.id === ui.nudgy?.stepId);
+  const introHelper = nudgyStep ? skillFitIntro(nudgyStep, helpers, project.withOthers) : null;
   const built = allStepsDone(project);
+  const bring = () => {
+    a.bringToCircle();
+    router.push("/circle");
+  };
 
   return (
     <Screen
@@ -41,19 +50,16 @@ export default function BuildPage() {
               router.push("/finish");
             }}
           >
-            FINISH MY BUILD
+            {pack.unveilButton}
           </Button>
         ) : undefined
       }
     >
+      <BackLink href="/visualize" />
       <Eyebrow>NUDGY · AT THE BENCH</Eyebrow>
       <div className="flex items-end justify-between gap-3">
-        <ScreenTitle>{option?.name}</ScreenTitle>
-        <Button
-          className="shrink-0 gap-1.5"
-          disabled={!now}
-          onClick={() => now && a.askNudgy(now.id)}
-        >
+        <ScreenTitle className="text-[24px]">{buildTitle(pack, concept)}</ScreenTitle>
+        <Button className="shrink-0 gap-1.5" disabled={!now} onClick={() => now && a.askNudgy(now.id)}>
           <LampDesk className="size-4 text-red" strokeWidth={1.75} aria-hidden />
           Ask Nudgy
         </Button>
@@ -73,6 +79,8 @@ export default function BuildPage() {
             step={step}
             index={i}
             saved={project.checkpoints.some((c) => c.stepId === step.id)}
+            shared={Boolean(step.partId && project.sharedPartIds.includes(step.partId))}
+            onShare={() => a.sharePart(step.id)}
             onStart={() => a.startStep(step.id)}
             onDone={() => a.completeStep(step.id)}
             onStuck={() => a.markStuck(step.id)}
@@ -86,7 +94,7 @@ export default function BuildPage() {
       {built && (
         <Card className="flex flex-col gap-1.5" data-testid="all-done" role="status">
           <CardTitle>ALL STEPS DONE</CardTitle>
-          <p className="text-[14px] leading-[1.45] text-ink-muted">Every step is checked off. Finish your build.</p>
+          <p className="text-[14px] leading-[1.45] text-ink-muted">Every step is checked off. Time to show it.</p>
         </Card>
       )}
 
@@ -94,12 +102,14 @@ export default function BuildPage() {
         prompt={ui.nudgy}
         step={nudgyStep || undefined}
         level={project.helpLevel}
+        introHelper={introHelper}
+        intro={project.intro}
         onYes={a.acceptRiskCheck}
         onClose={a.dismissNudgy}
-        onBring={() => {
-          a.bringToCircle();
-          router.push("/circle");
-        }}
+        onBring={bring}
+        onIntroduce={a.requestIntro}
+        onIntroAnswered={a.introAnswered}
+        onDecline={a.declineIntro}
       />
       <CheckpointSheet
         open={ui.sheet === "checkpoint"}

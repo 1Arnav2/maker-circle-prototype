@@ -8,6 +8,8 @@ interface Props {
   step: Step;
   index: number;
   saved: boolean;
+  shared: boolean;
+  onShare: () => void;
   onStart: () => void;
   onDone: () => void;
   onStuck: () => void;
@@ -18,7 +20,7 @@ interface Props {
 
 const STATUS_LABEL: Record<Step["status"], string> = { todo: "To do", doing: "Doing", done: "Done", stuck: "Stuck" };
 
-export function StepItem({ step, index, saved, onStart, onDone, onStuck, onSave, onBring, onResume }: Props) {
+export function StepItem({ step, index, saved, shared, onShare, onStart, onDone, onStuck, onSave, onBring, onResume }: Props) {
   const doing = step.status === "doing";
   const done = step.status === "done";
   return (
@@ -58,9 +60,17 @@ export function StepItem({ step, index, saved, onStart, onDone, onStuck, onSave,
           <>
             <Button onClick={onDone}>Done</Button>
             <Button variant="text" onClick={onResume}>Keep going</Button>
-            <Button variant="text" onClick={onBring}>Bring to circle</Button>
+            <Button variant="text" onClick={onBring}>Bring it to the Circle</Button>
           </>
         )}
+        {step.partId && (doing || step.status === "stuck") &&
+          (shared ? (
+            <span role="status" data-testid="shared" className="flex min-h-11 items-center gap-1.5 text-[13px]">
+              <Check className="size-4" strokeWidth={2} aria-hidden /> On the Circle board
+            </span>
+          ) : (
+            <Button variant="text" onClick={onShare}>Share this part</Button>
+          ))}
         {done &&
           (saved ? (
             <span role="status" className="flex min-h-11 items-center gap-1.5 text-[13px]">
