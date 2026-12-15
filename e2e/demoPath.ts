@@ -1,4 +1,5 @@
-import { expect, type Page, type TestInfo } from "@playwright/test";
+import { expect, type Locator, type Page, type TestInfo } from "@playwright/test";
+import { MAP_IDEA, nudgy, part, step, stepBtn } from "./flow";
 
 export interface PathOptions {
   /** ms to wait after each click, to move at human speed */
@@ -11,7 +12,7 @@ export interface PathOptions {
   offline: boolean;
 }
 
-/** Runs the click path in docs/04 §2 and asserts what each step shows. */
+/** Runs the main click path in CHANGE 02 §5 and asserts what each step shows. */
 export async function runDemoPath(page: Page, info: TestInfo, o: PathOptions) {
   const screen = page.locator("#screen");
   const pause = () => (o.pace ? page.waitForTimeout(o.pace) : Promise.resolve());
@@ -20,7 +21,7 @@ export async function runDemoPath(page: Page, info: TestInfo, o: PathOptions) {
     const highlights = await page.evaluate(() => {
       const reds = ["rgb(192, 80, 77)", "rgb(183, 66, 62)"];
       return [...document.querySelectorAll("#screen *")].filter((el) => {
-        if (el.matches("[data-screen-bg]") || el.closest("button, a, nav")) return false;
+        if (el.matches("[data-screen-bg]") || el.closest("button, a, nav, svg")) return false;
         const r = el.getBoundingClientRect();
         if (r.width < 120 || r.height < 60 || r.bottom < 0 || r.top > innerHeight) return false;
         return reds.includes(getComputedStyle(el).backgroundColor);
@@ -33,167 +34,119 @@ export async function runDemoPath(page: Page, info: TestInfo, o: PathOptions) {
     await page.waitForTimeout(400); // let slide and fade animations settle
     await page.screenshot({ path: `artifacts/screens/${name}-${info.project.name}${o.tag}.png` });
   };
-  const click = async (target: ReturnType<Page["locator"]>) => {
+  const click = async (target: Locator) => {
     await target.click();
     await pause();
   };
+  const b = (name: string) => page.getByRole("button", { name, exact: true });
 
   await page.goto("/?reset=1");
-  await expect(page.getByRole("heading", { name: "WHAT ARE YOU MAKING?" })).toBeVisible();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("heading", { name: "WHAT DO YOU WANT TO MAKE?" })).toBeVisible();
   await page.waitForLoadState("networkidle");
   if (o.offline) await page.context().setOffline(true);
-  await expect(page.getByRole("button", { name: "Some experience" })).toHaveAttribute("aria-pressed", "false");
-  await shot("00-start-empty");
+  await shot("00-start");
 
-  // 1 · Use demo project
-  await click(page.getByRole("button", { name: "Use demo project" }));
-  await expect(page.locator("textarea")).toHaveValue("A small wooden stool for my reading corner.");
-  await expect(page.getByRole("img", { name: /Parts photo/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Some experience" })).toHaveAttribute("aria-pressed", "true");
-  await shot("01-start-filled");
+  // 1 · Take this on: the library's paid request fills the demo
+  await click(b("Take this on"));
+  await expect(page.locator("textarea")).toHaveValue(MAP_IDEA);
+  await expect(page.getByRole("img", { name: /yarn shelf/ })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Make with others?" }).getByRole("button", { name: "Yes" })).toHaveAttribute("aria-pressed", "true");
+  await shot("01-start-taken");
 
-  // 2 · Check if I can build it
-  await page.getByRole("button", { name: "CHECK IF I CAN BUILD IT" }).click();
-  await expect(page.getByText("Checking your parts...")).toBeVisible();
-  await shot("02-scope-thinking");
-
-  // 3 · Verdict
-  const verdict = page.getByTestId("verdict-card");
-  await expect(verdict).toContainText("BUILDABLE WITH CHANGES", { timeout: 5000 });
+  // 2 · Show me what I could make: knitting thinking state, then three maps
+  await page.getByRole("button", { name: "SHOW ME WHAT I COULD MAKE" }).click();
+  await expect(page.getByText("Reading your idea...")).toBeVisible();
+  await shot("02-visualize-thinking");
+  await expect(page.locator("[role=radio]")).toHaveCount(3, { timeout: 5000 });
   await pause();
-  await shot("03-scope-verdict");
+  await shot("03-visualize-concepts");
 
-  // 4 · Pick SIMPLE STOOL
-  const start = page.getByRole("button", { name: "START BUILDING" });
-  await expect(start).toBeDisabled();
-  await click(page.getByTestId("option-mini"));
-  await expect(page.getByTestId("option-mini")).toHaveAttribute("aria-checked", "true");
-  await expect(page.getByTestId("option-mini")).toContainText("SIMPLE STOOL");
-  await expect(start).toBeEnabled();
-  await shot("04-scope-option");
+  // 3 · Pick PATCHWORK, tweak one chip
+  await click(page.getByTestId("concept-patchwork"));
+  await expect(page.getByTestId("concept-patchwork")).toHaveAttribute("aria-checked", "true");
+  await shot("04-visualize-picked");
+  await click(page.getByTestId("tweak-accent").getByRole("button", { name: "Rust", exact: true }));
+  await page.getByTestId("missing-piece").scrollIntoViewIfNeeded();
+  await expect(page.getByTestId("missing-piece")).toContainText("MISSING PIECE: touch to play needs electronics.");
+  await shot("05-visualize-missing-piece");
   await screen.evaluate((el) => el.scrollTo(0, el.scrollHeight));
-  await shot("04b-scope-details");
+  await shot("05b-visualize-plan");
 
-  // 5 · Start building: steps 2 and 4 are risky
-  await click(start);
+  // 4 · Build with Nudgy: six steps, lamps on 3 and 4
+  await click(page.getByRole("button", { name: "BUILD WITH NUDGY" }));
   await expect(page).toHaveURL(/\/build$/);
-  const steps = page.locator("ol[aria-label=Steps] > li");
-  await expect(steps).toHaveCount(5);
-  await expect(page.getByTestId("step-s2").getByTestId("lamp")).toBeVisible();
-  await expect(page.getByTestId("step-s4").getByTestId("lamp")).toBeVisible();
-  for (const id of ["s1", "s3", "s5"]) await expect(page.getByTestId(`step-${id}`).getByTestId("lamp")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "HINT" })).toHaveAttribute("aria-pressed", "true");
-  await shot("05-build");
+  await expect(page.locator("ol[aria-label=Steps] > li")).toHaveCount(6);
+  for (const id of ["m3", "m4"]) await expect(step(page, id).getByTestId("lamp")).toBeVisible();
+  await shot("06-build");
 
-  const nudgy = page.getByTestId("nudgy");
-  const stepBtn = (id: string, name: string) => page.getByTestId(`step-${id}`).getByRole("button", { name, exact: true });
+  // 5 · Steps 1 and 2 with checkpoints, Nudgy quiet
+  for (const id of ["m1", "m2"]) {
+    await click(stepBtn(page, id, "Start"));
+    await expect(nudgy(page)).toHaveCount(0);
+    await click(stepBtn(page, id, "Done"));
+    await click(stepBtn(page, id, "Save checkpoint"));
+  }
+  await shot("07-build-checkpoints");
 
-  // 6 · Step 1 Start, Done. Nudgy stays quiet on a non-risky step.
-  await click(stepBtn("s1", "Start"));
-  await expect(nudgy).toHaveCount(0);
-  await click(stepBtn("s1", "Done"));
-  await expect(page.getByTestId("step-s1")).toHaveAttribute("data-status", "done");
-  await shot("06-build-step1-done");
+  // 6 · Step 3 is risky: Nudgy asks first
+  await click(stepBtn(page, "m3", "Start"));
+  await expect(nudgy(page)).toContainText("This one's hard to undo. Want a quick check first?");
+  await shot("08-build-nudgy-risky");
+  await click(nudgy(page).getByRole("button", { name: "I've got it" }));
+  await click(stepBtn(page, "m3", "Done"));
 
-  // 7 · Step 2 Start: risky check
-  await expect(page.getByRole("button", { name: "Show me the last thing that worked" })).toBeVisible();
-  await click(stepBtn("s2", "Start"));
-  await expect(nudgy).toBeVisible();
-  await expect(nudgy).toContainText("This one's hard to undo. Want a quick check first?");
-  await shot("07-build-nudgy-risky");
+  // 7 · Step 4: stuck, one hint, then the skill-fit intro to Leo
+  await click(stepBtn(page, "m4", "Start"));
+  await click(nudgy(page).getByRole("button", { name: "I've got it" }));
+  await click(stepBtn(page, "m4", "I'm stuck"));
+  await expect(page.getByTestId("help-text")).toHaveText("Conductive yarn pads connect to a touch board. Test one pad before stitching the rest.");
+  await expect(nudgy(page).getByTestId("skill-fit")).toContainText("Leo, 2 km away, just built a touch sensor. Want me to introduce you?");
+  await shot("09-build-skill-fit");
+  await click(nudgy(page).getByRole("button", { name: "Introduce us" }));
+  await expect(nudgy(page).getByTestId("intro-yes")).toHaveText("Leo said yes. He can try his sensor on your map Thursday.", { timeout: 4000 });
+  await shot("10-build-leo-yes");
 
-  // 8 · Yes, check: hint for step 2
-  await click(nudgy.getByRole("button", { name: "Yes, check" }));
-  await expect(page.getByTestId("help-text")).toHaveText("Measure twice before the first cut.");
-  await shot("08-build-nudgy-hint");
-
-  // 9 · Close, step 2 Done; step 3 Start, Done, Save checkpoint
-  await click(nudgy.getByRole("button", { name: "Got it" }));
-  await expect(nudgy).toHaveCount(0);
-  await click(stepBtn("s2", "Done"));
-  await click(stepBtn("s3", "Start"));
-  await expect(nudgy).toHaveCount(0);
-  await click(stepBtn("s3", "Done"));
-  await click(stepBtn("s3", "Save checkpoint"));
-  await expect(page.getByTestId("step-s3").getByText("Checkpoint saved")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Show me the last thing that worked" })).toBeVisible();
-  await shot("09-build-checkpoint-saved");
-
-  // 10 · Step 4 Start, I've got it
-  await click(stepBtn("s4", "Start"));
-  await expect(nudgy).toContainText("This one's hard to undo. Want a quick check first?");
-  await shot("10-build-nudgy-risky-s4");
-  await click(nudgy.getByRole("button", { name: "I've got it" }));
-  await expect(nudgy).toHaveCount(0);
-
-  // 11 · Show me the last thing that worked
-  await click(page.getByRole("button", { name: "Show me the last thing that worked" }));
-  const cpSheet = page.getByTestId("checkpoint-sheet");
-  await expect(cpSheet).toContainText("Dry fit stands level.");
-  await expect(cpSheet.getByRole("img", { name: /Checkpoint photo/ })).toBeVisible();
-  await shot("11-build-last-worked");
-  await click(cpSheet.getByRole("button", { name: "Close", exact: true }));
-  await expect(cpSheet).toHaveCount(0);
-
-  // 12 · Step 4 I'm stuck
-  await click(stepBtn("s4", "I'm stuck"));
-  await expect(nudgy).toContainText("This might need a second pair of eyes. Bring it to Thursday's circle?");
-  await shot("12-build-nudgy-handoff");
-
-  // 13 · Bring to circle
-  await click(nudgy.getByRole("button", { name: "Bring to circle" }));
+  // 8 · Thursday Circle: the project board
+  await click(nudgy(page).getByRole("button", { name: "Bring it to the Circle" }));
   await expect(page).toHaveURL(/\/circle$/);
-  const mine = page.getByTestId("post-p-maya");
-  const needEyes = page.getByTestId("col-need_eyes");
-  await expect(needEyes.locator("article").first()).toHaveAttribute("data-testid", "post-p-maya");
-  await expect(mine.getByText("Yours")).toBeVisible();
-  await expect(mine).toContainText("Stool wobbles. One leg sits higher than the others.");
-  await expect(mine).toContainText("Tried: Re-measured every leg, sanded the long one, still rocks.");
-  await expect(mine.getByRole("img", { name: /Checkpoint photo/ })).toBeVisible();
-  await expect(page.getByText("THURSDAY MAKER CIRCLE")).toBeVisible();
-  await expect(page.getByText("Shared workshop · Brooklyn")).toBeVisible();
-  await shot("13-circle");
+  await expect(page.getByRole("heading", { name: "THURSDAY MAKER CIRCLE" })).toBeVisible();
+  await expect(part(page, "p-switch").getByTestId("suggestion")).toHaveText("Suggested: Leo · skills match · electronics, sensors");
+  await expect(page.getByTestId("helper-h-sam")).toContainText("Full tonight");
+  await shot("11-circle");
 
-  // 14 · Suggested match, Leo full
-  await expect(mine.getByTestId("suggestion")).toHaveText("Suggested: Sam · woodworking, furniture");
-  await expect(page.getByTestId("helper-h-leo")).toContainText("Full tonight");
-  await expect(page.getByTestId("helper-h-leo")).toHaveAttribute("data-full", "true");
-  await expect(page.getByTestId("helper-h-sam")).toContainText("2 asks left tonight");
-  await mine.scrollIntoViewIfNeeded();
-  await shot("14-circle-suggested");
+  // 9 · Every part: ask, then mark done
+  const open = page.getByTestId("col-open").locator("article");
+  let first = true;
+  while (await open.count()) {
+    const card = open.first();
+    const id = (await card.getAttribute("data-testid"))!;
+    await click(card.getByRole("button", { name: /^Ask (?!someone)/ }).first());
+    await expect(page.getByTestId(id)).toHaveAttribute("data-status", "in_progress");
+    if (first) await shot("12-circle-in-progress");
+    first = false;
+    await click(page.getByTestId(id).getByRole("button", { name: "Mark done" }));
+  }
+  await expect(page.getByTestId("finished-banner")).toHaveText("MAP FINISHED. TOGETHER.");
+  await expect(page.getByTestId("mini-map")).toHaveAttribute("data-filled", "24");
+  await shot("13-circle-finished");
 
-  // 15 · Ask Sam
-  await click(mine.getByRole("button", { name: "Ask Sam" }));
-  await expect(mine).toHaveAttribute("data-status", "matched");
-  await expect(mine).toContainText("Sam is on it");
-  await expect(needEyes.locator("article").first()).toHaveAttribute("data-testid", "post-p-maya");
-  await expect(page.getByTestId("helper-h-sam")).toContainText("1 ask left tonight");
-  await shot("15-circle-matched");
-
-  // 16 · Mark unblocked
-  await click(mine.getByRole("button", { name: "Mark unblocked" }));
-  const unblockedCol = page.getByTestId("col-unblocked");
-  await expect(unblockedCol.getByTestId("post-p-maya")).toBeVisible();
-  await expect(unblockedCol.getByTestId("post-p-maya")).toContainText("Sam: set it on a flat bench, found the high leg, trimmed 2 mm. Solid now.");
-  const finishBtn = page.getByRole("button", { name: "FINISH MY BUILD" });
-  await expect(finishBtn).toBeVisible();
-  await shot("16-circle-unblocked");
-
-  // 17 · Finish my build
-  await click(finishBtn);
+  // 10 · Unveil: the map talks
+  await click(page.getByRole("button", { name: "UNVEIL AT THE LIBRARY" }));
   await expect(page).toHaveURL(/\/finish$/);
-  await expect(page.getByRole("img", { name: "First finish badge" })).toBeVisible();
-  const recap = page.getByRole("list", { name: "Build recap" });
-  await expect(recap).toContainText("Scoped · SIMPLE STOOL");
-  await expect(recap).toContainText("Checkpoints · 1 saved");
-  await expect(recap).toContainText("Helped by · Sam at Thursday's circle");
-  await expect(recap).toContainText("Finished · ");
-  await expect(page.getByText("MAKING ALONE STALLS. MAKING TOGETHER FINISHES.")).toBeVisible();
-  await shot("17-finish");
+  await expect(page.getByTestId("tap-hint")).toHaveText("Tap a block.");
+  await shot("14-unveil");
+  await click(page.getByTestId("block-bodega"));
+  await expect(page.getByTestId("story-caption")).toContainText("My father opened this bodega in 1987.");
+  await shot("15-unveil-bodega");
+  await page.getByTestId("pay-card").scrollIntoViewIfNeeded();
+  await expect(page.getByTestId("pay-card")).toContainText("Leo · touch switch");
+  await shot("16-unveil-paid");
 
-  // 18 · Count me in
+  // 11 · Count me in: the city lights up
   await click(page.getByRole("button", { name: "Count me in" }));
   await expect(page.getByText("You're on next week's helper list.")).toBeVisible();
-  await shot("18-finish-volunteered");
+  await expect(page.getByTestId("city-circles")).toBeVisible();
+  await page.waitForTimeout(o.shots ? 1800 : 0);
+  await page.getByTestId("closing-line").scrollIntoViewIfNeeded();
+  await shot("17-unveil-city");
 }

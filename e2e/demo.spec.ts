@@ -9,7 +9,7 @@ function watch(page: Page) {
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("request", (r) => {
     const host = new URL(r.url()).hostname;
-    if (!["localhost", "127.0.0.1"].includes(host) && !r.url().startsWith("data:")) external.push(r.url());
+    if (!["localhost", "127.0.0.1"].includes(host) && !r.url().startsWith("data:") && !r.url().startsWith("blob:")) external.push(r.url());
   });
   return { errors, external };
 }
