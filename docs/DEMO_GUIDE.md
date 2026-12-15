@@ -1,57 +1,48 @@
-# Demo guide: Maker Circle prototype
+# Demo guide: Maker Circle prototype, the Talking Map
 
 **Live link:** https://maker-circle-prototype.vercel.app
-It works on a phone or a laptop with no login and no app to install. After the first load it keeps working without Wi-Fi.
+It works on a phone or a laptop with no login and no app to install. After the first load it keeps working without Wi-Fi, the map's voices included.
 
 ## Before you present
-1. Open the link in **Chrome** on the laptop.
-2. Set zoom to **100%** (Cmd+0).
-3. Use a phone-sized window, or mirror your phone. On a laptop the app already shows as a phone frame in the middle of the screen.
-4. Tap **Reset demo** at the bottom of the screen. You should see an empty "WHAT ARE YOU MAKING?" screen.
-5. Leave the tab open. Don't reload during the talk (reloading is safe, it just wastes time).
+1. Open the link in **Chrome** on the laptop. Set zoom to **100%** (Cmd+0). Turn the sound on: the map talks.
+2. On a laptop the app shows as a phone frame with a short caption beside it for the room.
+3. Tap **Reset demo** at the bottom. You should see WHAT DO YOU WANT TO MAKE? and the red OPEN REQUEST card from the Neighborhood library.
+4. Leave the tab open. Reloading is safe, it just wastes time.
 
-## The main path (60 to 75 seconds)
-| # | Tap | The audience sees |
-|---|---|---|
-| 1 | **Use demo project** | Maya's idea: "A small wooden stool for my reading corner.", a sketch of her wood and tools, "Some experience" selected |
-| 2 | **CHECK IF I CAN BUILD IT** | "Checking your parts...", then the red card **BUILDABLE WITH CHANGES** |
-| 3 | **SIMPLE STOOL** | The option is outlined in red. Below: what she has, what she needs, the two risky steps |
-| 4 | **START BUILDING** | Five steps. Steps 2 and 4 have a lamp icon: hard to undo |
-| 5 | Step 1 **Start**, then **Done** | Step 1 is checked. Nudgy stays quiet |
-| 6 | Step 2 **Start** | Nudgy: "This one's hard to undo. Want a quick check first?" |
-| 7 | **Yes, check** | "Measure twice before the first cut." Tap **Got it**, then step 2 **Done** |
-| 8 | Step 3 **Start**, **Done**, **Save checkpoint** | "Checkpoint saved" |
-| 9 | Step 4 **Start**, then **I've got it** | Nudgy closes |
-| 10 | **Show me the last thing that worked** | The dry-fit stool sketch and "Dry fit stands level." Tap **Close** |
-| 11 | Step 4 **I'm stuck** | Nudgy: "This might need a second pair of eyes. Bring it to Thursday's circle?" |
-| 12 | **Bring to circle** | Thursday Maker Circle. Maya's card is first in NEED EYES: "Stool wobbles. One leg sits higher than the others." with "Suggested: Sam · woodworking, furniture". Leo shows "Full tonight" |
-| 13 | **Ask Sam** | "Sam is on it". Sam goes from 2 asks left to 1 |
-| 14 | **Mark unblocked** | The card moves to UNBLOCKED: "Sam: set it on a flat bench, found the high leg, trimmed 2 mm. Solid now." |
-| 15 | **FINISH MY BUILD** | The red FIRST FINISH screen with the recap: Scoped, Checkpoints, Helped by Sam, Finished |
-| 16 | **Count me in** | "You're on next week's helper list." and the closing line MAKING ALONE STALLS. MAKING TOGETHER FINISHES. |
+## The live demo (60 to 90 seconds)
+| # | Tap | Say | The audience sees |
+|---|---|---|---|
+| 1 | **Take this on** | "The library wants a map of New York you can touch and hear, and pays per part. Maya knits." | Her idea, her yarn shelf, Make with others Yes, Get paid Yes |
+| 2 | **SHOW ME WHAT I COULD MAKE** | "She describes it once." | "Reading your idea...", then three knitted maps in yarn she owns: WARM, COOL, PATCHWORK |
+| 3 | **PATCHWORK**, then the **48** blocks chip | "She can see it before she knits a stitch." | The preview redraws, the plan says how many weekends |
+| 4 | Scroll to the red card | "And it tells her the one piece she can't do alone." | MISSING PIECE: touch to play needs electronics. |
+| 5 | **BUILD WITH NUDGY** | "Now Nudgy walks her through it." | Six steps, two with a lamp: hard to undo |
+| 6 | Steps 1 and 2 **Start**, **Done**, **Save checkpoint**; step 3 **Start**, **I've got it**, **Done** | (keep it quick) | Checkpoints saved |
+| 7 | Step 4 **Start**, **I've got it**, then **I'm stuck** | "Making the pad play a sound is electronics." | One hint, then: "Leo, 2 km away, just built a touch sensor. Want me to introduce you?" |
+| 8 | **Introduce us** | "A person steps in at the step she can't do alone." | "Asking Leo...", then "Leo said yes." |
+| 9 | **Bring it to the Circle** | "Thursday's Circle: one big project, split into parts." | The board: OPEN PARTS, IN PROGRESS, DONE, the mini map at 12/24 |
+| 10 | On each open part **Ask {name}**, then **Mark done** | "Each part goes to the person whose skills fit." | The mini map fills in, then MAP FINISHED. TOGETHER. |
+| 11 | **UNVEIL AT THE LIBRARY** | "The finished map, at the library." | UNVEILED and "Tap a block." |
+| 12 | Tap the **bodega** block | (let it play) | A neighbor's voice and the caption |
+| 13 | Scroll, **Count me in** | "Every maker is paid for their part, and the next Circle starts." | PAID FOR YOUR PART, then Thursday Circles lighting up across NYC, and the closing line |
 
-## Backup path A: solo finish, no circle
-Use this if someone asks "what if she never gets stuck?"
-1. **Use demo project**, **CHECK IF I CAN BUILD IT**, **SIMPLE STOOL**, **START BUILDING**.
-2. On each step tap **Start** and **Done**. On steps 2 and 4 Nudgy asks first: tap **I've got it**.
-3. After step 5, an **ALL STEPS DONE** card appears with **FINISH MY BUILD**.
-4. Finish shows "Helped by · On my own". CIRCLE stays gray in the top bar because she never needed it.
+If time is short, skip step 3 and do only one or two parts in step 10 before skipping ahead: every route ends on Unveil.
 
-## Backup path B: stuck on a different step
-Use this if someone asks "what if she gets stuck somewhere else?"
-1. Go to Build as above. On step 5 (**Sand and finish**) tap **Start**, then **I'm stuck**, then **Bring to circle**.
-2. Nobody's skills match sanding, so the card says "Suggested: Priya · free to help tonight". Leo is full and is never offered.
-3. Optional: tap **Ask someone else** to show you can pick Priya or Dana instead.
-4. **Ask Priya**, **Mark unblocked**, **FINISH MY BUILD**. The recap says "Helped by · Priya at Thursday's circle".
+## Backup path A: Just me
+If someone asks "what if she wants to do it alone?": on Start tap **Just me** under "Make with others?". Nudgy never offers an intro, every step can be done alone, and Unveil pays "Maya · the whole map". CIRCLE stays gray in the top bar.
+
+## Backup path B: say no to Leo
+At step 7 tap **Not now** instead. Maya can still **Bring it to the Circle**, and the board suggests the best fit.
+
+## Backup path C: the stool
+Open https://maker-circle-prototype.vercel.app/?project=stool for the CHANGE 01 story (Maya's first wooden stool, stuck on a wobbly leg, helped by Sam).
 
 ## If something looks off
-Tap **Reset demo** at the bottom of the screen and start again from **Use demo project**. Every screen has it. On the Finish screen, **Start over** does the same.
-
-If the page itself won't load, check Wi-Fi once, then reload. After one successful load it runs offline.
+Tap **Reset demo** at the bottom of any screen, or **Start over** on Unveil. If the page won't load, check Wi-Fi once, then reload. After one successful load it runs offline.
 
 ## Message for the group
-> Our Maker Circle prototype is live: https://maker-circle-prototype.vercel.app (phone or laptop, no login).
+> Our Maker Circle prototype is live: https://maker-circle-prototype.vercel.app (phone or laptop, no login, sound on).
 > Before you demo, tap **Reset demo** at the bottom.
-> 1. **Use demo project**, then **CHECK IF I CAN BUILD IT**
-> 2. On step 4 tap **I'm stuck**, then **Bring to circle**
-> 3. **Ask Sam**, **Mark unblocked**, **FINISH MY BUILD**. Every other path also ends on Finish.
+> 1. **Take this on**, **SHOW ME WHAT I COULD MAKE**, **PATCHWORK**, **BUILD WITH NUDGY**
+> 2. On step 4 tap **I'm stuck**, **Introduce us**, **Bring it to the Circle**
+> 3. Ask a maker for each part, **Mark done**, **UNVEIL AT THE LIBRARY**, tap a block. Every other path also ends on Unveil.

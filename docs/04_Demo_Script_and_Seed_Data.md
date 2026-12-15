@@ -1,5 +1,7 @@
 # 04 · Demo script and seed data
 
+> **CHANGE 02 (Dec 15):** the default demo is now the Talking Map (the library's knitted map of New York). Its copy and seed live in `src/data/projects/map.ts`, its click path in `e2e/demoPath.ts`, and the live script in `docs/DEMO_GUIDE.md`. This file describes the stool story, which still runs at `/?project=stool`.
+
 All people are fictional. Maya builds her first piece of furniture, a small wooden stool (CHANGE 01, Dec 13). The irreversible steps are the cuts and the glue-up; the stuck moment is a wobble. Copy all text exactly.
 
 ## 1. The 60-second story (what the presenter says)
