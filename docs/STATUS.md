@@ -1,5 +1,41 @@
 # STATUS: Maker Circle prototype
-Last updated: 2026-12-14 (paths and deploy session)
+Last updated: 2026-12-15 (CHANGE 02: the Talking Map)
+
+## Dec 15: CHANGE 02, the Talking Map
+**State: done.** The default demo is now the library's knitted map of New York (`docs/CHANGE_02_TALKING_MAP.md`, plan in `docs/tickets/CHANGE_02_PLAN.md`). The stool story still runs at `/?project=stool`.
+
+**Live URL:** https://maker-circle-prototype.vercel.app
+
+What changed:
+- Start: the library's OPEN REQUEST card with **Take this on**, five-step stepper (IDEA, SEE IT, BUILD, CIRCLE, UNVEIL), "Make with others?" and "Get paid for my part?", projector captions beside the phone at 1440x900.
+- Idea Visualizer (`/visualize`, `/scope` redirects): three knitted map concepts drawn in SVG from Maya's yarn shelf, a big preview, tweak chips (accent yarn, size, blocks) that redraw the map and the plan summary, have and need, the MISSING PIECE card.
+- Build: Nudgy's skill-fit intro to Leo on step 4 (Introduce us, Asking Leo..., Leo said yes), Not now, Share this part, Bring it to the Circle.
+- Circle: Thursday Circle project board (OPEN PARTS, IN PROGRESS, DONE), mini map that fills in, two kinds of match (skills and creative), Ask someone else, I'll do it myself.
+- Unveil: the map talks (four blocks, recorded voices, captions), PAID FOR YOUR PART (demo only), recap, Count me in with the city of circles, Start over.
+- Rules in `src/lib` (visualize, mapGeometry, board, match, nudgy, recap, stage) with Vitest tests. Store key `mc-demo-v2`.
+- Film: `npm run film` records `film_visualizer.webm` (10.9 s), `film_nudgy_intro.webm` (7.7 s), `film_talking_map.webm` (8.9 s) to `artifacts/film/` and `../Film/screen recordings/`. The CHANGE 01 clips there were left in place.
+- Docs: PATHS.md (P01 to P22), README, DEMO_GUIDE.md (60 to 90 s live script), a CHANGE 02 note at the top of docs/04.
+
+Test results (Dec 15):
+- `npm run typecheck`, `npm run lint`: clean. `npm test`: 83 passed (12 files). `npm run build`: succeeds.
+- `npm run e2e` (local production build): 81 passed, 0 failed, 15 skipped by design (phone-only checks skip at 1440x900). No console errors on any path. Main path at 900 ms per click: 32.6 s (limit 75 s), online and offline both pass.
+- Fixed during this run: the phone frame was 345 px wide at 320 px (sideways scroll on Build); a doubled "THURSDAY MAKER CIRCLE" text match in the demo test.
+- Deployed with `vercel --prod` (status Ready, aliased to https://maker-circle-prototype.vercel.app), after pushing `main` to GitHub.
+- `BASE_URL=https://maker-circle-prototype.vercel.app npx playwright test e2e/paths.spec.ts`: 56 passed, 0 failed, 2 skipped by design (the offline test only runs locally).
+- Live, fresh logged-out browser: heading visible in 256 ms (390x844) and 223 ms (1440x900), the library request card shows, Reset demo returns to Start, 0 console errors. `/stories/bodega.mp3` serves (200, 42 KB).
+
+Decisions made during CHANGE 02:
+- Concept palettes use only design tokens: WARM brick, cream, rust; COOL charcoal, slate, stone; PATCHWORK mixed. Yarn names map to token colors with stitch patterns (knit, stripe, dots) so the three read differently without new colors.
+- No still from the film is used: the art is inline SVG, so the app stays offline and has no external images.
+- The map's four voice clips are generated on this Mac with `say` and ffmpeg (`npm run stories`), 25 to 42 KB each, preloaded as blob URLs on first load so they play offline. If audio cannot play, the caption still shows.
+- "Just me" means no intro from Nudgy and a solo finish is possible; Maya can still bring a part to the Circle if she wants. With Just me the pay card shows "Maya · the whole map".
+- The pay card shows only for the library request with "Get paid" Yes. It says "Demo only. No real payments or bank details."
+- Reset demo keeps the current story (map or stool); `?project=` switches.
+- `/scope` is a client redirect to `/visualize` so old links and the stool tests still work.
+- Skill chips read New, Some, Experienced.
+- Map blocks are laid out on a probe grid inside each borough; asking for 48 gives about 45 that fit.
+- The phone frame wrapper is full width on phones: it was sized to its content's min-content, so one long button label widened every screen past 320 px.
+- Port 3000 on this Mac is held by an older server that is not part of this work; previews ran on 3100 (`.claude/launch.json` "dev3100") and e2e on 3200 (`E2E_PORT=3200`).
 
 ## Dec 14: every path ends on Finish, published
 **Live URL:** https://maker-circle-prototype.vercel.app (Vercel, Hobby, account arnavambre2003-5960, `DEMO_MODE=true` for Production) · **GitHub:** https://github.com/1Arnav2/maker-circle-prototype (public, branch `main`, connected to the Vercel project)
@@ -170,4 +206,4 @@ A fresh subagent with only the WORKFLOW §5.7 prompt reviewed the build. Its fin
 9. Finish badge draws cream on red-deep, not red on cream. **Kept, logged:** design §1 makes red-deep the Finish background, so red strokes would not show.
 
 ## For Arnav (only things a person must do)
-- Vercel deploy was skipped: the Vercel CLI is not logged in on this machine (PRD §10.6). To deploy: `npx vercel login`, then `npx vercel --prod` from this folder. DEMO_MODE defaults to true, so no env vars are needed.
+- Deploys: `vercel --prod` from this folder, or push to `main` (the GitHub repo is connected). DEMO_MODE defaults to true, so no env vars are needed.
