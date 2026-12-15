@@ -8,7 +8,7 @@ export function PhoneFrame({ header, footer, caption, children }: { header: Reac
   const [frame, setFrame] = useState<HTMLElement | null>(null);
   return (
     <div className="relative flex min-h-dvh items-center justify-center bg-bg min-[500px]:p-6">
-      <div className="relative">
+      <div className="relative w-full min-w-0 min-[500px]:w-auto">
         {caption && (
           <aside data-testid="projector-caption" className="absolute top-1/2 right-full mr-12 hidden w-[300px] -translate-y-1/2 flex-col gap-3 min-[1100px]:flex">
             {caption}

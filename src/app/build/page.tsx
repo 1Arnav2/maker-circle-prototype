@@ -67,7 +67,7 @@ export default function BuildPage() {
 
       <HelpLevelToggle value={project.helpLevel} onChange={a.setHelpLevel} />
 
-      <Button className="w-full justify-start gap-2" onClick={a.openLastWorking}>
+      <Button className="h-auto min-h-11 w-full justify-start gap-2 whitespace-normal py-2 text-left" onClick={a.openLastWorking}>
         <History className="size-4" strokeWidth={1.75} aria-hidden />
         Show me the last thing that worked
       </Button>
