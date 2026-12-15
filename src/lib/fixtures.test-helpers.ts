@@ -1,4 +1,4 @@
-import type { Checkpoint, Helper, Post, Step } from "./types";
+import type { BoardPart, Checkpoint, Helper, Step } from "./types";
 
 export function step(over: Partial<Step> = {}): Step {
   return {
@@ -13,6 +13,6 @@ export function cp(over: Partial<Checkpoint> = {}): Checkpoint {
 export function helper(over: Partial<Helper> = {}): Helper {
   return { id: "h1", name: "Hal", skills: [], asksLeft: 1, avatar: "sam", ...over };
 }
-export function post(over: Partial<Post> = {}): Post {
-  return { id: "p1", owner: "maya", title: "t", tried: "", tags: [], status: "need_eyes", ...over };
+export function part(over: Partial<BoardPart> = {}): BoardPart {
+  return { id: "p1", title: "t", tags: [], needs: "", status: "open", blocks: 1, payLabel: "a part", ...over };
 }

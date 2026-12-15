@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { scopePrompt, stripEmDashes, isLiveScope } from "./scopePrompt";
+import { SCOPE_SYSTEM, scopePrompt, stripEmDashes, isLiveScope } from "./scopePrompt";
 
 describe("scope prompt", () => {
   it("only goes live when DEMO_MODE is false and a key exists", () => {
@@ -12,6 +12,11 @@ describe("scope prompt", () => {
   });
   it("builds a plain prompt", () => {
     expect(scopePrompt("A lamp", "some", true)).toBe("Idea: A lamp\nSkill level: some experience\nParts photo: attached");
+    expect(scopePrompt("A map", "new", false, ["brick", "slate"])).toBe("Idea: A map\nSkill level: new\nParts photo: none\nShelf: brick, slate");
+  });
+  it("asks for three concepts and a missing piece", () => {
+    expect(SCOPE_SYSTEM).toContain("concepts: exactly three visual versions");
+    expect(SCOPE_SYSTEM).toContain("missingPiece");
   });
   it("removes em dashes from model output", () => {
     const d = String.fromCharCode(0x2014);

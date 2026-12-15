@@ -3,104 +3,121 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { useSyncExternalStore } from "react";
-import {
-  CHECKPOINT_NOTES,
-  DEMO_IDEA,
-  DEMO_PARTS_PHOTO,
-  DEMO_SKILL,
-  SEED_FIXES,
-  initialCircle,
-  initialProject,
-} from "@/data/seed";
-import { askHelper as askHelperRule, createPostFromProject, fixFor, MAYA_POST_ID, markUnblocked as markUnblockedRule, removePost, selfUnblock as selfUnblockRule, upsertPost } from "@/lib/board";
-import { onAskNudgy, onMarkStuck, onStartStep } from "@/lib/nudgy";
+import { initialCircle, initialProject } from "@/data/seed";
+import { getPack } from "@/data/projects";
+import { applyShared, askForPart as askForPartRule, markPartDone as markPartDoneRule, takePartMyself as takePartMyselfRule } from "@/lib/board";
+import { onAskNudgy, onMarkStuck, onStartStep, skillFitIntro } from "@/lib/nudgy";
 import { advanceStage } from "@/lib/stage";
 import { ensureSteps, setStatus, stepsReplaced } from "@/lib/steps";
-import type { DemoState, HelpLevel, OptionId, ScopeResult, Skill } from "@/lib/types";
+import type { DemoState, HelpLevel, PackId, Project, ScopeResult, Skill } from "@/lib/types";
 
-export const STORAGE_KEY = "mc-demo-v1";
+export const STORAGE_KEY = "mc-demo-v2";
 
 interface Actions {
+  takeRequest: () => void;
   useDemoProject: () => void;
   setIdea: (idea: string) => void;
   setSkill: (skill: Skill) => void;
+  setWithOthers: (v: boolean) => void;
+  setGetPaid: (v: boolean) => void;
   setPartsPhoto: (photo: string | undefined) => void;
   submitStart: () => void;
   loadScope: (scope: ScopeResult) => void;
-  chooseOption: (id: OptionId) => void;
+  chooseConcept: (id: string) => void;
+  setTweak: (id: string, value: string) => void;
   startBuilding: () => void;
   startStep: (stepId: string) => void;
   completeStep: (stepId: string) => void;
   markStuck: (stepId: string) => void;
   resumeStep: (stepId: string) => void;
   saveCheckpoint: (stepId: string) => void;
+  sharePart: (stepId: string) => void;
   setHelpLevel: (level: HelpLevel) => void;
   askNudgy: (stepId: string) => void;
   offerHandoff: (stepId: string) => void;
   acceptRiskCheck: () => void;
   dismissNudgy: () => void;
+  requestIntro: () => void;
+  introAnswered: () => void;
+  declineIntro: () => void;
   openLastWorking: () => void;
   closeSheet: () => void;
   bringToCircle: () => void;
-  askHelper: (postId: string, helperId: string) => void;
-  markUnblocked: (postId: string) => void;
-  selfUnblock: (postId: string) => void;
+  askForPart: (partId: string, helperId: string) => void;
+  takePartMyself: (partId: string) => void;
+  markPartDone: (partId: string) => void;
   finish: () => void;
   volunteer: () => void;
-  reset: () => void;
+  reset: (packId?: PackId) => void;
 }
 
 export type Store = DemoState & Actions;
 
 const now = () => new Date().toISOString();
 
-function seedState(): DemoState {
-  return { project: initialProject(), circle: initialCircle(), ui: {} };
+function seedState(packId?: PackId): DemoState {
+  return { project: initialProject(packId), circle: initialCircle(packId), ui: {} };
+}
+
+/** Fields that belong to one scope and one build; cleared when the idea changes. */
+function freshBuild(): Partial<Project> {
+  return {
+    scope: undefined, scopedIdea: undefined, conceptId: undefined, optionId: undefined, tweaks: {},
+    steps: [], checkpoints: [], intro: undefined, sharedPartIds: [], circleJoined: false, finishedAt: undefined,
+  };
 }
 
 export const useDemoStore = create<Store>()(
   persist(
     (set, get) => {
-      const patchProject = (fn: (p: DemoState["project"]) => Partial<DemoState["project"]>) =>
+      const patchProject = (fn: (p: Project) => Partial<Project>) =>
         set((s) => ({ project: { ...s.project, ...fn(s.project) } }));
+      const pack = () => getPack(get().project.packId);
+      const demoFill = (): Partial<Project> => {
+        const p = pack();
+        return { idea: p.demoIdea, partsPhoto: p.demoPhoto, skill: p.demoSkill, withOthers: true, getPaid: true, requestTaken: Boolean(p.request) };
+      };
 
       return {
         ...seedState(),
 
-        useDemoProject: () =>
-          patchProject(() => ({ idea: DEMO_IDEA, partsPhoto: DEMO_PARTS_PHOTO, skill: DEMO_SKILL })),
+        takeRequest: () => patchProject(() => demoFill()),
+        useDemoProject: () => patchProject(() => demoFill()),
         setIdea: (idea) => patchProject(() => ({ idea })),
         setSkill: (skill) => patchProject(() => ({ skill })),
+        setWithOthers: (withOthers) => patchProject(() => ({ withOthers })),
+        setGetPaid: (getPaid) => patchProject(() => ({ getPaid })),
         setPartsPhoto: (partsPhoto) => patchProject(() => ({ partsPhoto })),
 
         submitStart: () =>
-          patchProject((p) => {
+          set((s) => {
+            const p = s.project;
             const idea = p.idea.trim();
             if (!idea) return {};
             // A different idea needs a fresh scope; the same idea keeps all progress.
             if (p.scopedIdea !== undefined && p.scopedIdea !== idea) {
-              return {
-                idea, scope: undefined, scopedIdea: undefined, optionId: undefined, steps: [], checkpoints: [],
-                circlePostId: undefined, helpedBy: undefined, finishedAt: undefined, stage: "scope",
-              };
+              return { project: { ...p, ...freshBuild(), idea, stage: "scope" }, circle: initialCircle(p.packId), ui: {} };
             }
-            return { idea, stage: advanceStage(p.stage, "scope") };
+            return { project: { ...p, idea, stage: advanceStage(p.stage, "scope") } };
           }),
 
         loadScope: (scope) => patchProject((p) => ({ scope, scopedIdea: p.idea.trim() })),
-        chooseOption: (optionId) => patchProject(() => ({ optionId })),
+        chooseConcept: (conceptId) => patchProject(() => ({ conceptId })),
+        setTweak: (id, value) => patchProject((p) => ({ tweaks: { ...p.tweaks, [id]: value } })),
 
         startBuilding: () =>
           set((s) => {
             const p = s.project;
-            if (!p.scope || !p.optionId) return {};
-            const steps = ensureSteps(p.scope, p.optionId, p.steps);
+            const concept = p.scope?.concepts?.find((c) => c.id === p.conceptId);
+            if (!p.scope || !concept) return {};
+            const optionId = concept.optionId;
+            const steps = ensureSteps(p.scope, optionId, p.steps);
             const stage = advanceStage(p.stage, "build");
-            if (!stepsReplaced(p.steps, steps)) return { project: { ...p, steps, stage } };
-            // A different version: old checkpoints and Maya's old circle card belong to the old steps.
+            if (!stepsReplaced(p.steps, steps)) return { project: { ...p, optionId, steps, stage } };
+            // A different option: old checkpoints and the old board belong to the old steps.
             return {
-              project: { ...p, steps, stage, checkpoints: [], circlePostId: undefined, helpedBy: undefined, finishedAt: undefined },
-              circle: removePost(s.circle, MAYA_POST_ID),
+              project: { ...p, optionId, steps, stage, checkpoints: [], intro: undefined, sharedPartIds: [], circleJoined: false, finishedAt: undefined },
+              circle: initialCircle(p.packId),
               ui: {},
             };
           }),
@@ -139,12 +156,20 @@ export const useDemoStore = create<Store>()(
             const checkpoint = {
               id: `cp-${stepId}`,
               stepId,
-              note: CHECKPOINT_NOTES[stepId] ?? `${step.title}. It works.`,
+              note: getPack(p.packId).checkpointNotes[stepId] ?? `${step.title}. It works.`,
               photo: `checkpoint-${stepId}`,
               works: true,
               at: now(),
             };
             return { checkpoints: [...p.checkpoints, checkpoint] };
+          }),
+
+        sharePart: (stepId) =>
+          set((s) => {
+            const step = s.project.steps.find((x) => x.id === stepId);
+            if (!step?.partId || s.project.sharedPartIds.includes(step.partId)) return {};
+            const project = { ...s.project, sharedPartIds: [...s.project.sharedPartIds, step.partId] };
+            return { project, circle: applyShared(s.circle, project) };
           }),
 
         setHelpLevel: (helpLevel) => patchProject(() => ({ helpLevel })),
@@ -163,6 +188,26 @@ export const useDemoStore = create<Store>()(
             return n?.kind === "risky_check" ? { ui: { ...s.ui, nudgy: { kind: "show_help", stepId: n.stepId } } } : {};
           }),
         dismissNudgy: () => set((s) => ({ ui: { ...s.ui, nudgy: undefined } })),
+
+        requestIntro: () =>
+          set((s) => {
+            const n = s.ui.nudgy;
+            const step = n && s.project.steps.find((x) => x.id === n.stepId);
+            const helper = step && skillFitIntro(step, s.circle.helpers, s.project.withOthers);
+            if (!step || !helper) return {};
+            return { project: { ...s.project, intro: { helperId: helper.id, stepId: step.id, state: "asking" } } };
+          }),
+        introAnswered: () =>
+          patchProject((p) => (p.intro?.state === "asking" ? { intro: { ...p.intro, state: "accepted" } } : {})),
+        declineIntro: () =>
+          set((s) => {
+            const n = s.ui.nudgy;
+            const step = n && s.project.steps.find((x) => x.id === n.stepId);
+            const helper = step && skillFitIntro(step, s.circle.helpers, s.project.withOthers);
+            if (!step || !helper) return {};
+            return { project: { ...s.project, intro: { helperId: helper.id, stepId: step.id, state: "declined" } } };
+          }),
+
         openLastWorking: () => set((s) => ({ ui: { ...s.ui, nudgy: undefined, sheet: "checkpoint" } })),
         closeSheet: () => set((s) => ({ ui: { ...s.ui, sheet: undefined } })),
 
@@ -170,39 +215,29 @@ export const useDemoStore = create<Store>()(
           set((s) => {
             const n = s.ui.nudgy;
             const step = n && s.project.steps.find((x) => x.id === n.stepId);
-            if (!step) return {};
-            const post = createPostFromProject(s.project, step, now());
-            return {
-              circle: upsertPost(s.circle, post),
-              project: { ...s.project, circlePostId: post.id, stage: advanceStage(s.project.stage, "circle") },
-              ui: {},
-            };
+            const shared = step?.partId && !s.project.sharedPartIds.includes(step.partId) ? [...s.project.sharedPartIds, step.partId] : s.project.sharedPartIds;
+            const project = { ...s.project, sharedPartIds: shared, circleJoined: true, stage: advanceStage(s.project.stage, "circle") };
+            return { project, circle: applyShared(s.circle, project), ui: {} };
           }),
 
-        askHelper: (postId, helperId) => set((s) => ({ circle: askHelperRule(s.circle, postId, helperId) })),
-        markUnblocked: (postId) =>
-          set((s) => {
-            const post = s.circle.posts.find((p) => p.id === postId);
-            const helper = s.circle.helpers.find((h) => h.id === post?.helperId);
-            const circle = post ? markUnblockedRule(s.circle, postId, fixFor(post, helper, SEED_FIXES)) : s.circle;
-            const helpedBy = post?.owner === "maya" ? post.helperId : s.project.helpedBy;
-            return { circle, project: { ...s.project, helpedBy } };
-          }),
+        askForPart: (partId, helperId) => set((s) => ({ circle: askForPartRule(s.circle, partId, helperId) })),
+        takePartMyself: (partId) => set((s) => ({ circle: takePartMyselfRule(s.circle, partId) })),
+        markPartDone: (partId) => set((s) => ({ circle: markPartDoneRule(s.circle, partId) })),
 
-        selfUnblock: (postId) => set((s) => ({ circle: selfUnblockRule(s.circle, postId), project: { ...s.project, helpedBy: undefined } })),
         finish: () =>
           patchProject((p) => ({ finishedAt: p.finishedAt ?? now(), stage: advanceStage(p.stage, "finish") })),
         volunteer: () => patchProject(() => ({ volunteered: true })),
 
-        reset: () => {
+        reset: (packId) => {
+          const id = packId ?? get().project.packId;
           useDemoStore.persist.clearStorage();
-          set(seedState());
+          set(seedState(id));
         },
       };
     },
     {
       name: STORAGE_KEY,
-      version: 1,
+      version: 2,
       storage: createJSONStorage(() => localStorage),
       partialize: (s) => ({ project: s.project, circle: s.circle }),
     },
@@ -218,4 +253,9 @@ export function useHydrated(): boolean {
     () => useDemoStore.persist.hasHydrated(),
     () => false,
   );
+}
+
+/** The active project pack (map by default, stool with ?project=stool). */
+export function usePack() {
+  return getPack(useDemoStore((s) => s.project.packId));
 }

@@ -6,7 +6,9 @@ Given a maker's idea, their parts, and their skill level, return JSON that match
 Rules:
 - verdict: one of buildable, buildable_with_changes, heavy_lift, not_yet. Be honest.
 - reason: one sentence, plain words.
-- options: exactly two. "mini" is finishable in one evening with parts they already have. "full" is the complete version.
+- options: one to three build options with short ids. Each concept below points at one of them.
+- concepts: exactly three visual versions of the same idea, each with an id, an ALL CAPS name, a style tag, one summary line, and a palette of three material ids from the maker's shelf (main, second, accent), plus the optionId it uses.
+- missingPiece: the one part the maker cannot do alone with their skill, as a title starting "MISSING PIECE:" and one plain sentence.
 - Each option has 4 to 6 steps. Mark risky=true only for steps that are hard to undo: cutting, drilling, soldering, gluing, wiring power, flashing firmware.
 - tags: for each step, 1 to 3 lowercase skills a helper would need (e.g. electronics, woodworking, finishing, 3d printing, sewing, code).
 - help: for each step give three texts. hint: one short nudge, no answer. explain: why it works, 2 sentences. show: the direct answer, 2 to 3 sentences.
@@ -17,8 +19,9 @@ Rules:
 
 const SKILL_TEXT: Record<Skill, string> = { new: "new", some: "some experience", experienced: "experienced" };
 
-export function scopePrompt(idea: string, skill: Skill, hasPhoto: boolean): string {
-  return `Idea: ${idea}\nSkill level: ${SKILL_TEXT[skill]}\nParts photo: ${hasPhoto ? "attached" : "none"}`;
+export function scopePrompt(idea: string, skill: Skill, hasPhoto: boolean, shelf: string[] = []): string {
+  const base = `Idea: ${idea}\nSkill level: ${SKILL_TEXT[skill]}\nParts photo: ${hasPhoto ? "attached" : "none"}`;
+  return shelf.length ? `${base}\nShelf: ${shelf.join(", ")}` : base;
 }
 
 /** Live calls only when DEMO_MODE is not "true" and a key for the provider exists. */
