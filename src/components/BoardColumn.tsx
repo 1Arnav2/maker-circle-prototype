@@ -8,6 +8,7 @@ export function BoardColumn({ label, count, children, testId }: { label: string;
         <span className="font-mono text-[12px] text-ink-muted">{count}</span>
       </h2>
       <div className="flex flex-col gap-3">{children}</div>
+      {count === 0 && <p className="text-[12px] text-ink-muted">Nothing here right now.</p>}
     </section>
   );
 }
