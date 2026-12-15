@@ -12,7 +12,8 @@
     "e2e": "playwright test e2e/demo.spec.ts e2e/globals.spec.ts e2e/paths.spec.ts",
     "e2e:paths": "playwright test e2e/paths.spec.ts",
     "record": "playwright test e2e/record.spec.ts --project phone",
-    "film": "playwright test e2e/film.spec.ts --project phone"
+    "film": "playwright test e2e/film.spec.ts --project phone",
+    "stories": "node scripts/stories.mjs"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.120",
